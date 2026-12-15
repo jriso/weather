@@ -10,11 +10,11 @@
 <meta property="og:site_name" content="Compare Your Weather">
 <meta property="og:title" content="Compare Your Weather">
 <meta property="og:description" content="Recent temperatures for cities you pick, side by side.">
-<meta property="og:image" content="https://jriso.github.io/weather/preview.png">
+<meta property="og:image" content="https://jriso.github.io/weather/preview-2.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Temperature lines for Bangkok, New Orleans and Brooklyn over weather-map colour bands">
+<meta property="og:image:alt" content="Two temperature lines over weather-map colour bands, labelled Your City and Your Friend's City">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +29,11 @@ button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .wrap{max-width:1180px;margin:0 auto;padding:10px 16px 40px;display:flex;flex-direction:column;gap:12px}
 @media (min-width:720px){.wrap{padding-top:16px;gap:20px}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top button,.invite button{flex:none;border:0;border-radius:99px;background:var(--ink);color:var(--paper);font-weight:700;font-size:14px;padding:7px 16px;cursor:pointer}
+.top button:hover,.invite button:hover{background:#333}
+.invite{margin:0;background:var(--sun);padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-weight:600}
+.invite[hidden],.invite button[hidden],.invite a[hidden]{display:none} .invite a{color:inherit;font-size:14px}
 h1{margin:0;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.01em}
 @media (min-width:720px){h1{font-size:30px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -36,15 +41,16 @@ h1{margin:0;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.01em
 </head>
 <body>
 <div class="wrap">
-<h1>Compare Your Weather</h1>
+<header class="top"><h1>Compare Your Weather</h1><button type="button" id="shareBtn">Share</button></header>
+<p class="invite" id="sharedMsg" hidden><span id="sharedText">This is a shared view. How does your weather compare?</span> <button type="button" id="inviteBtn">Add where I am</button> <a id="mineLink" href="./">Go to my cities</a></p>
 
 <style>
 </style>
 
 <style>
-.cities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cities{display:grid;gap:3px;grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (min-width:720px){.cities{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.cell{position:relative;display:flex;flex-direction:column;min-width:0}
+.cell{background:var(--ink);color:var(--paper);position:relative;display:flex;flex-direction:column;min-width:0}
 .cell .nmbtn{border:0;background:none;text-align:left;padding:7px 8px 0;cursor:text;min-width:0}
 .cell .nmbtn .nm span{text-decoration:underline dotted;text-underline-offset:3px}
 .cell .nmedit{padding:5px 8px 0}
@@ -53,42 +59,53 @@ h1{margin:0;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.01em
 #editResults{margin-top:8px;align-items:center}
 #editResults[hidden]{display:none}
 .cell .main{flex:1;min-width:0;border:0;background:none;color:inherit;text-align:left;padding:3px 8px 6px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;cursor:pointer}
-.cell.off{box-shadow:inset 0 0 0 2px #bdbdbd}
+.cell.off{background:var(--paper);color:var(--mute);box-shadow:inset 0 0 0 2px #bdbdbd}
 .cell.off .t{opacity:.5}
-.cell .nm{display:flex;align-items:center;gap:5px;font-weight:700;font-stretch:76%;font-size:13.5px;line-height:1.2;padding-right:14px;min-width:0}
+.cell .nm{display:flex;align-items:center;gap:4px;font-weight:700;font-stretch:74%;font-size:13.5px;line-height:1.2;padding-right:11px;min-width:0}
 .cell .nm span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
 .cell .nm svg{flex:none;align-self:flex-start;margin-top:4px}
 .cell .row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 4px}
 .cell .t{font-weight:900;font-stretch:66%;font-size:36px;line-height:.9}
 .cell .meta{font-size:11.5px;white-space:nowrap}
 .cell .x{position:absolute;top:0;right:0;width:26px;height:26px;padding:0;border:0;background:none;font-size:17px;line-height:1;cursor:pointer}
-.tools{display:flex;margin-top:8px}
-.tools button{flex:1;min-height:38px;border:2px dashed var(--ink);background:var(--paper);font-weight:700;font-size:14px;padding:4px 6px;cursor:pointer}
-.tools button + button{border-left:0}
-.tools button:hover:not(:disabled){background:var(--ink);color:var(--paper)}
-.tools button:disabled{opacity:.35;cursor:default}
+.adder{grid-column:1/-1;display:flex;align-items:center;background:#f2f2f2;min-height:52px}
+@media (min-width:720px){.adder.beside{grid-column:auto/span var(--span)}}
+.adder[hidden]{display:none}
+.adder:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}
+.adder svg{flex:none;display:block}
+.adder label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;align-self:stretch;padding-left:12px;cursor:text}
+.adder input{flex:1;min-width:0;width:100%;align-self:stretch;border:0;border-radius:0;background:none;outline:none;padding:0;font-size:16px;font-weight:700;font-stretch:88%;-webkit-appearance:none;appearance:none}
+.adder input::placeholder{color:var(--ink);opacity:1}
+.adder input:focus::placeholder{opacity:.45}
+.adder input::-webkit-search-cancel-button{display:none}
+.adder button{display:flex;align-items:center;gap:6px;align-self:stretch;border:0;background:none;padding:0 10px;font-size:14px;font-weight:600;font-stretch:80%;white-space:nowrap;cursor:pointer}
+.adder button:last-child{padding-right:14px}
+.adder button:hover{background:var(--ink);color:var(--paper)}
+.adder button[hidden]{display:none}
 #surpriseMsg{margin-top:8px;color:var(--ink)}
 #surpriseMsg:empty{display:none}
 #limitMsg{margin-top:8px}
 #limitMsg[hidden]{display:none}
 .panel{margin-top:10px;display:flex;flex-direction:column;gap:10px}
 .panel[hidden]{display:none}
-.panel label{font-weight:700}
-.panel input{width:100%;padding:11px 12px;border:2px solid var(--ink);border-radius:0;background:var(--paper)}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
-.opts button{border:2px solid var(--ink);background:var(--paper);padding:6px 12px;font-weight:600;cursor:pointer}
+.opts button{border:0;border-radius:99px;background:#f2f2f2;padding:8px 14px;font-weight:600;font-size:15px;font-stretch:88%;cursor:pointer}
 .opts button:hover{background:var(--ink);color:var(--paper)}
 .msg{margin:0;font-size:14px;color:var(--mute);max-width:62ch}
 </style>
 <section>
-  <div class="cities" id="chips"></div>
+  <div class="cities">
+    <div id="chips" style="display:contents"></div>
+    <div class="adder" id="adder">
+      <label><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M8 1.5v13M1.5 8h13"/></svg><input id="cityq" type="search" autocomplete="off" enterkeyhint="done" placeholder="Add a city" aria-label="Add a city" aria-controls="panel" aria-expanded="false"></label>
+      <button type="button" id="locBtn" hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M13.4.6 8.3 13.4 6.4 7.6.6 5.7z"/></svg>Near me</button>
+      <button type="button" id="surpriseBtn"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M7 0l1.7 5.3L14 7 8.7 8.7 7 14 5.3 8.7 0 7l5.3-1.7z"/></svg>Surprise me</button>
+    </div>
+  </div>
   <div class="opts" id="editResults" hidden></div>
-  <div class="tools" id="tools"></div>
   <p class="msg" id="limitMsg" hidden>Six cities is the limit. Remove one to add another.</p>
   <p class="msg" id="surpriseMsg" aria-live="polite"></p>
   <div class="panel" id="panel" hidden>
-    <label for="cityq" id="cityqLabel">Find a city</label>
-    <input id="cityq" type="search" autocomplete="off" placeholder="Lisbon, Nairobi, Anchorage">
     <div class="opts" id="results"></div>
     <p class="msg" id="panelMsg"></p>
   </div>
@@ -121,6 +138,25 @@ h1{margin:0;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.01em
 .note{margin:0;max-width:64ch}
 .note.est{background:#fff3a8;padding:12px 14px}
 .note.est[hidden]{display:none}
+.globe{margin:14px -16px 0;background:#000;color:#fff} .globe[hidden]{display:none}
+@media (min-width:720px){.globe{margin:6px 0 0}}
+.globe h2{margin:0;padding:18px 16px 0;font-weight:800;font-size:20px;line-height:1.15} .globe > p{margin:6px 0 0;padding:0 16px;max-width:60ch;font-size:15px}
+@media (min-width:720px){.globe h2{padding:26px 28px 0;font-size:26px} .globe > p{padding:0 28px}}
+.gstage{position:relative;overflow:hidden;height:clamp(340px,92vw,680px)}
+.gstage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab} .gstage canvas:active{cursor:grabbing}
+.glabels{position:absolute;inset:0;pointer-events:none}
+.gtag{z-index:1} .glabels > *{position:absolute;left:0;top:0;will-change:transform} .glabels [hidden]{display:none}
+.gtag{pointer-events:auto;border:1.5px solid #fff;border-radius:4px;background:#000;color:#fff;font-weight:700;font-stretch:78%;font-size:14px;line-height:1;padding:4px 7px;white-space:nowrap;cursor:pointer}
+.gdot{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#fff;border:3px solid #000;box-shadow:0 0 0 1.5px #fff}
+@media (max-width:560px){.gtag{font-size:13px;font-stretch:72%;padding:4px 6px}}
+.ghr{text-shadow:0 0 3px #000,0 0 3px #000,0 0 6px #000;font-size:12px;font-weight:600;color:#bdbdbd;white-space:nowrap;transition:opacity .2s;margin:-8px 0 0 -24px;width:48px;text-align:center}
+.ghr.sun{color:var(--sun);font-weight:800}
+.gbar{display:flex;align-items:center;gap:14px;padding:0 16px 18px}
+.gbar button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;cursor:pointer}
+.gbar input{flex:1;min-width:0;accent-color:var(--sun);height:28px;margin:0} .gbar output{flex:none;min-width:7.2em;font-weight:700;font-stretch:84%;font-size:15px;font-variant-numeric:tabular-nums}
+.globe :focus-visible{outline-color:var(--sun)}
+.globe > p.gsrc{font-size:13px;color:#bdbdbd;padding-bottom:16px;margin:-8px 0 0}
+@media (min-width:720px){.gbar,.globe > p.gsrc{padding-left:28px;padding-right:28px}}
 summary{cursor:pointer;font-weight:700;padding:4px 0}
 .tbl{overflow-x:auto;margin-top:6px}
 table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;min-width:100%}
@@ -155,11 +191,21 @@ footer{font-size:13px;color:var(--mute)} footer a{color:inherit}
   </div>
 </section>
 <p class="msg" id="status">Checking for live readings</p>
-<p class="msg" id="sharedMsg" hidden>You opened a shared view. <a id="mineLink" href="./" style="color:inherit">Go to my cities</a></p>
 
 <p class="note" id="avgNote" hidden>Bold lines are each city's 24-hour average. The faint lines behind them are the hourly readings.</p>
 <p class="note" id="explain"></p>
 <p class="note est" id="estNote" hidden></p>
+<section class="globe" id="globe" aria-label="The same lines around a globe">
+  <h2>The same lines, around the Earth</h2>
+  <p>Each city trails its recent temperatures behind it as the Earth turns from day to night. Taller is warmer.</p>
+  <div class="gstage"><canvas id="globeCv" aria-label="A globe coloured by temperature. Each city's recent temperatures trail behind it as a coloured wall, taller when warmer. Drag to turn it."></canvas><div class="glabels" id="globeLabels"></div></div>
+  <div class="gbar">
+    <button type="button" id="globePlay" aria-label="Play the last three days"></button>
+    <input type="range" id="globeTime" min="-72" max="0" step="0.25" value="0" aria-label="Time on the globe">
+    <output id="globeWhen">Now</output>
+  </div>
+  <p class="gsrc" id="globeSrc" hidden>Colors on the globe are blended from live readings in 186 places.</p>
+</section>
 <details>
   <summary>See the numbers</summary>
   <div class="tbl"><table id="table"></table></div>
@@ -208,8 +254,9 @@ function lineAttrs(slot, a){
 function sample(slot, color, w){
   var s = document.createElementNS(NS, 'svg');
   s.setAttribute('width', w); s.setAttribute('height', 8); s.setAttribute('viewBox', '0 0 ' + w + ' 8'); s.setAttribute('aria-hidden', 'true');
-  S('line', lineAttrs(slot, {x1:2, x2:w - 2, y1:4, y2:4, stroke:color, 'stroke-width':3}), s);
-  return s;
+  var a = lineAttrs(slot, {x1:2, x2:w - 2, y1:4, y2:4, stroke:color, 'stroke-width':3});
+  if (w < 20 && slot !== 2 && DASH[slot]) a['stroke-dasharray'] = DASH[slot].split(' ').map(function(v){ return v * .6; }).join(' ');   // small enough that the pattern still repeats
+  S('line', a, s); return s;
 }
 
 function $(id){ return document.getElementById(id); }
@@ -245,11 +292,11 @@ function load(){
   if (!state.cities.length) useDefaults();
   var link = readLink();
   if (link && (fresh || linkFor(link) !== linkFor(state))) {   // someone else's view: show it, and leave this visitor's own saved cities alone
-    guest = !fresh; fresh = false;
+    invited = true; guest = !fresh; fresh = false;
     Object.assign(state, link, {noLoc:true});
   }
   if (saved || link) syncLink();
-  $('sharedMsg').hidden = !guest;
+  $('sharedMsg').hidden = !invited; $('mineLink').hidden = !guest;
   state.shiftT = state.mode === 'clock' ? 1 : 0;
 }
 function useDefaults(){ state.cities = snapCities.map(function(c,i){ var o = Object.assign({}, c); o.slot = i; return o; }); }
@@ -259,7 +306,7 @@ function save(){
   try { localStorage.setItem(KEY, JSON.stringify({cities:state.cities.map(function(c){ return {name:c.name, region:c.region, lat:c.lat, lon:c.lon, tz:c.tz, slot:c.slot, off:!!c.off, s:!!c.s, h:!!c.h}; }), noLoc:state.noLoc, unit:state.unit, mode:state.mode, range:state.range})); } catch(e){}
 }
 /* ---------- the view in the address bar: ?city=Name,lat,lon,timezone[,off]&city=...&mode=clock&days=30&unit=C ---------- */
-var guest = false;   // true while showing a shared view to someone who has their own saved cities
+var invited = false, guest = false;   // true while showing a shared view to someone who has their own saved cities
 function linkFor(v){
   if (!v.cities.length) return '';
   var q = v.cities.map(function(c){
@@ -386,8 +433,8 @@ function paintChips(d, force){
   state.cities.forEach(function(c){
     var r = byId[c.id], on = !c.off, cur = r ? r.last : null;
     if (!r && series.has(c.id)) { var v = tempAt(c, d.tEnd); cur = v == null ? null : conv(v); }
-    var has = cur != null, lit = on && has, rgb = lit ? bandRGB(cur) : [238,238,238], ink = lit ? inkOn(rgb) : '#595959';
-    var cell = el('div', 'cell' + (on ? '' : ' off')); cell.style.background = css(rgb); cell.style.color = ink;
+    var has = cur != null, ink = on ? '#fff' : '#595959';
+    var cell = el('div', 'cell' + (on ? '' : ' off'));
     var main = el('button', 'main'); main.type = 'button'; main.setAttribute('aria-pressed', String(on));
     var nm = el('div', 'nm'); nm.append(sample(c.slot, ink, 18), el('span', '', dn(c)));
     var meta = !on ? 'hidden' : !r ? 'no data' : (d.clock ? (r.shift ? fmtShift(r.shift) + ' ago' : 'now') : fmtClock(Date.now(), r.off));
@@ -410,17 +457,12 @@ function paintChips(d, force){
     x.addEventListener('click', function(){ if (c.h) state.noLoc = true; state.cities = state.cities.filter(function(o){ return o.id !== c.id; }); save(); paint(); paintPanel(); });
     cell.append(head, main, x); box.append(cell);
   });
-  var tools = $('tools'); tools.textContent = '';
-  var add = el('button', '', 'Add a city'); add.type = 'button'; add.id = 'addBtn';
-  add.setAttribute('aria-expanded', String(!$('panel').hidden));
-  add.addEventListener('click', function(){ var p = $('panel'); p.hidden = !p.hidden; paintPanel(); if (!p.hidden && state.live) $('cityq').focus(); });
-  var sur = el('button', '', 'Add a surprise'); sur.type = 'button'; sur.id = 'surpriseBtn';
-  sur.addEventListener('click', surprise);
-  var loc = el('button', '', 'Add my location'); loc.type = 'button'; loc.id = 'locBtn'; loc.addEventListener('click', function(){ useLocation(false); });
-  tools.append(add, sur);
-  if (state.live && navigator.geolocation && !state.cities.some(function(o){ return o.h; })) tools.append(loc);
-  var full = state.cities.length >= MAXC;
-  [add, sur, loc].forEach(function(b){ b.disabled = full; });
+  var full = state.cities.length >= MAXC, here = state.cities.some(function(o){ return o.h; });
+  $('adder').hidden = full; $('adder').classList.toggle('beside', state.cities.length < 4); $('adder').style.setProperty('--span', 6 - state.cities.length);
+  $('locBtn').hidden = here || !state.live || !navigator.geolocation;
+  $('inviteBtn').hidden = full || $('locBtn').hidden;
+  $('sharedMsg').hidden = !invited || (here && !guest);   // answered: the prompt has done its job
+  $('sharedText').textContent = here ? 'This is a shared view.' : 'This is a shared view. How does your weather compare?';
   $('limitMsg').hidden = !full; if (full) $('panel').hidden = true;
 }
 
@@ -524,7 +566,7 @@ function setHere(here, auto){
     if (!near) c.slot = freeSlot();
     state.cities.unshift(c);
     save(); paint(); paintPanel();
-    if (!auto) say('Added your current location, rounded to about a mile.');
+    if (!auto) { say(versus(c) || 'Added your current location, rounded to about a mile.'); }
   });
 }
 // First visit: start from where you are, plus the biggest temperature gap right now and the far side of the clock.
@@ -733,23 +775,81 @@ function setHover(i){
 function hoverFromEvent(e){
   if (!ctx) return;
   var r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * (ctx.W / r.width);
-  setHover(Math.round((px - ctx.m.l) / ctx.pw * ctx.n));
+  handHover(Math.round((px - ctx.m.l) / ctx.pw * ctx.n));
+}
+var byHand = false;   // the reader is on the chart, as opposed to the globe moving the cursor while it plays
+function handHover(i){
+  if (i == null && !byHand) return;
+  byHand = i != null; setHover(i);
+  if (globe) globe.setTime(i == null ? 0 : clamp(i, 0, ctx.n) - ctx.n, true);
 }
 var hideTimer = 0;
-svg.addEventListener('pointermove', function(e){ clearTimeout(hideTimer); hoverFromEvent(e); });
+svg.addEventListener('pointermove', function(e){ if (!e.movementX && !e.movementY && globe && globe.playing) return; clearTimeout(hideTimer); hoverFromEvent(e); });
 svg.addEventListener('pointerdown', function(e){ clearTimeout(hideTimer); hoverFromEvent(e); });
-svg.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') setHover(null); else hideTimer = setTimeout(function(){ setHover(null); }, 2500); });
+svg.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') handHover(null); else hideTimer = setTimeout(function(){ handHover(null); }, 2500); });
 svg.addEventListener('keydown', function(e){
   if (!ctx) return;
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setHover((state.hoverI == null ? ctx.n : state.hoverI) + (e.key === 'ArrowLeft' ? -1 : 1)); }
-  else if (e.key === 'Escape') setHover(null);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); handHover((state.hoverI == null ? ctx.n : state.hoverI) + (e.key === 'ArrowLeft' ? -1 : 1)); }
+  else if (e.key === 'Escape') handHover(null);
 });
-svg.addEventListener('blur', function(){ setHover(null); });
+svg.addEventListener('blur', function(){ handHover(null); });
+
+/* ---------- the globe: globe.js, fetched only when the reader gets near it ---------- */
+var globe = null, ICON = {play:'<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M2 0l14 9L2 18z"/></svg>', pause:'<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M0 0h5v16H0zM9 0h5v16H9z"/></svg>'};
+function globeTime(h, on){
+  var b = $('globePlay'), k = on ? 'pause' : 'play';
+  if (b.dataset.k !== k) { b.dataset.k = k; b.innerHTML = ICON[k]; b.setAttribute('aria-label', on ? 'Pause' : 'Play the last three days'); }
+  $('globeTime').value = h;
+  var t = nowT() + h * H, off = deviceOff(t); $('globeWhen').textContent = h > -.01 ? 'Now' : fmtDay(t, off) + ' ' + fmtClock(h % 1 || on ? Math.round(t / 9e5) * 9e5 : t, off);
+  if (ctx && !byHand) setHover(h > -.01 ? null : Math.round(ctx.n + h));
+}
+function syncGlobe(){
+  if (!globe) return;
+  var tEnd = nowT(), n = state.live ? state.range : 72, lo = Infinity, hi = -Infinity;
+  var rows = state.cities.filter(function(c){ return series.has(c.id) && !c.off; }).map(function(c){
+    var s = series.get(c.id), f = function(i){ return tempAt(c, tEnd + i * H); };
+    for (var i = -n; i <= 0; i++) { var v = f(i); if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
+    return {id:c.id, name:sn(c), lat:c.lat, lon:c.lon, slot:c.slot, f:f, stamp:s.t0 + '/' + s.temps.length + '/' + s.live};
+  });
+  if (!isFinite(lo)) { lo = 30; hi = 90; }
+  lo = Math.floor((lo - 2) / 10) * 10; hi = Math.max(lo + 30, Math.ceil((hi + 2) / 10) * 10);
+  globe.update({rows:rows, tEnd:tEnd, n:n, lo:lo, hi:hi, unit:state.unit});
+}
+function startGlobe(){
+  var s = document.createElement('script'); s.src = 'globe.js?v=1';
+  s.onload = function(){
+    try { globe = window.makeGlobe({canvas:$('globeCv'), labels:$('globeLabels'), dash:DASH, color:rgbAtF, deg:function(f){ return num(conv(f)) + '°'; }, onTime:globeTime, onWorld:function(ok){ $('globeSrc').hidden = !ok; }}); } catch(e){ globe = null; if (window.console) console.error(e); }
+    if (!globe) { $('globe').hidden = true; return; }
+    syncGlobe();
+  };
+  s.onerror = function(){ $('globe').hidden = true; };
+  document.head.append(s);
+}
+globeTime(0, false);
+$('globePlay').addEventListener('click', function(){ if (globe) globe.toggle(); });
+$('globeTime').addEventListener('input', function(){ if (globe) globe.setTime(+this.value); });
+
+/* ---------- sharing ---------- */
+function ranked(){ var t = nowT(); return state.cities.filter(function(c){ return !c.off; }).map(function(c){ var f = tempAt(c, t); return {c:c, f:f, v:f == null ? null : Math.round(conv(f))}; }).filter(function(x){ return x.f != null; }).sort(function(a, b){ return b.f - a.f; }); }
+function listing(a){ return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+function versus(c){   // "You're 14° warmer than Brooklyn and 21° colder than Bangkok right now."
+  var r = ranked(), me = r.filter(function(x){ return x.c === c; })[0]; if (!me) return '';
+  var parts = r.filter(function(x){ return x !== me; }).slice(0, 3).map(function(x){ var g = me.v - x.v; return (g ? Math.abs(g) + '° ' + (g > 0 ? 'warmer than ' : 'colder than ') : 'level with ') + sn(x.c); });
+  return parts.length ? 'You\u2019re ' + listing(parts) + ' right now.' : '';
+}
+$('shareBtn').addEventListener('click', function(){
+  var r = ranked(), b = this, url = location.origin + location.pathname + linkFor(state);
+  var text = r.length ? 'It\u2019s ' + listing(r.slice(0, 3).map(function(x){ return num(x.v) + '° in ' + (x.c.name || 'my city'); })) + ' right now. What\u2019s it like where you are?' : '';
+  var copied = function(){ b.textContent = 'Link copied'; setTimeout(function(){ b.textContent = 'Share'; }, 1800); };
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({text:text, url:url}).catch(function(){});
+  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(copied, function(){ prompt('Copy this link', url); });
+  else prompt('Copy this link', url);
+});
 
 /* ---------- paint everything ---------- */
 function paint(){
   var d = compute();
-  paintChips(d); paintStatus(); paintNotes(d); paintTable(d); drawChart(d);
+  paintChips(d); paintStatus(); paintNotes(d); paintTable(d); drawChart(d); syncGlobe();
   document.querySelectorAll('.grp button').forEach(function(b){ b.setAttribute('aria-pressed', String(String(state[b.dataset.k]) === b.dataset.v)); });
 }
 var anim = 0;
@@ -778,7 +878,7 @@ function addCity(c){
   var msg = $('panelMsg');
   var dup = nearCity(city); if (dup) { msg.textContent = (dup.h ? city.name + ' is your current location, which' : dn(dup)) + ' is already on the chart.'; return; }
   if (state.cities.length >= MAXC) { msg.textContent = 'Six cities is the limit. Remove one to add another.'; return; }
-  var done = function(){ city.slot = freeSlot(); state.cities.push(city); save(); $('cityq').value = ''; msg.textContent = ''; paint(); paintPanel(); };
+  var done = function(){ city.slot = freeSlot(); state.cities.push(city); save(); $('cityq').value = ''; msg.textContent = ''; paint(); closePanel(); };
   if (series.has(city.id) && (!state.live || series.get(city.id).live)) { done(); return; }
   msg.textContent = 'Loading ' + city.name + '…';
   loadLive([city]).then(done, function(){ msg.textContent = 'Could not load weather for ' + city.name + '. Check your connection and try again.'; });
@@ -789,11 +889,10 @@ function optButton(c){
 }
 function paintPanel(list){
   var p = $('panel'), res = $('results'), msg = $('panelMsg');
-  var add = $('addBtn'); if (add) add.setAttribute('aria-expanded', String(!p.hidden));
+  $('cityq').setAttribute('aria-expanded', String(!p.hidden));
   if (p.hidden) return;
   res.textContent = '';
   var has = function(c){ return !!nearCity(c); };
-  $('cityq').hidden = $('cityqLabel').hidden = !state.live;
   if (!state.live) {
     snapCities.filter(function(c){ return !has(c); }).forEach(function(c){ res.append(optButton(c)); });
     msg.textContent = state.checked ? 'Searching for other cities needs live weather data, which is blocked where you are viewing this. On an ordinary web host this page can add any city.' : 'Checking for live data…';
@@ -802,6 +901,13 @@ function paintPanel(list){
   (list || PRESETS.concat(snapCities).filter(function(c){ return !has(c); })).forEach(function(c){ res.append(optButton(c)); });
   if (!list) msg.textContent = '';
 }
+function closePanel(){ $('panel').hidden = true; searchSeq++; $('cityq').blur(); paintPanel(); }
+$('cityq').addEventListener('focus', function(){ if (!$('panel').hidden) return; $('panel').hidden = false; paintPanel(); });
+$('cityq').addEventListener('keydown', function(e){ if (e.key === 'Escape') { this.value = ''; closePanel(); } else if (e.key === 'Enter') { var b = $('results').querySelector('button'); if (b && this.value.trim()) b.click(); } });
+document.addEventListener('pointerdown', function(e){ if (!$('panel').hidden && !e.target.closest('#panel,#adder')) { $('cityq').value = ''; closePanel(); } });
+$('surpriseBtn').addEventListener('click', function(){ closePanel(); surprise(); });
+$('locBtn').addEventListener('click', function(){ closePanel(); useLocation(false); });
+$('inviteBtn').addEventListener('click', function(){ useLocation(false); });
 var searchTimer = 0, searchSeq = 0;
 $('cityq').addEventListener('input', function(){
   clearTimeout(searchTimer);
@@ -825,6 +931,8 @@ $('cityq').addEventListener('input', function(){
 load(); paint();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if (ctx) drawChart(compute()); });
 refresh().then(function(){ paintPanel(); if (state.live && navigator.geolocation && !state.noLoc) useLocation(true); });
+if (window.IntersectionObserver && window.WebGL2RenderingContext && window.ResizeObserver) { var near = new IntersectionObserver(function(es){ if (es.some(function(e){ return e.isIntersecting; })) { near.disconnect(); startGlobe(); } }, {rootMargin:'500px'}); near.observe($('globe')); }
+else $('globe').hidden = true;
 if (window.ResizeObserver) { var lastW = 0; new ResizeObserver(function(){ var w = $('chart').clientWidth; if (w !== lastW) { lastW = w; if (ctx) drawChart(compute()); } }).observe($('chart')); }
 setInterval(function(){ if (!document.hidden) paint(); }, 60000);
 setInterval(function(){ if (!document.hidden && state.live) refresh(); }, 15 * 60000);
