@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compare Your Weather</title>
 <meta name="claude:search" content="Compare Your Weather is a weather comparison page that draws recent hourly temperatures for a few cities as black waves over bright weather-map colour bands, one colour for every ten degrees, with each city's latest reading tagged at the right edge. You can tap a city to plot or hide it, add your own location, add or remove cities, ask for a surprise city chosen for how extreme its weather is right now, switch Fahrenheit and Celsius, show the last three or thirty days, and slide the lines so every city is compared at the same clock time instead of day against night. Also called a city temperature comparison or time zone shifted weather chart.">
+<meta name="description" content="Recent temperatures for cities you pick, side by side.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Compare Your Weather">
+<meta property="og:title" content="Compare Your Weather">
+<meta property="og:description" content="Recent temperatures for cities you pick, side by side.">
+<meta property="og:image" content="https://jriso.github.io/weather/preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Temperature lines for Bangkok, New Orleans and Brooklyn over weather-map colour bands">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
@@ -144,7 +155,9 @@ footer{font-size:13px;color:var(--mute)} footer a{color:inherit}
   </div>
 </section>
 <p class="msg" id="status">Checking for live readings</p>
+<p class="msg" id="sharedMsg" hidden>You opened a shared view. <a id="mineLink" href="./" style="color:inherit">Go to my cities</a></p>
 
+<p class="note" id="avgNote" hidden>Bold lines are each city's 24-hour average. The faint lines behind them are the hourly readings.</p>
 <p class="note" id="explain"></p>
 <p class="note est" id="estNote" hidden></p>
 <details>
@@ -230,11 +243,49 @@ function load(){
     if ([72,720].indexOf(saved.range) >= 0) state.range = saved.range;
   }
   if (!state.cities.length) useDefaults();
+  var link = readLink();
+  if (link && (fresh || linkFor(link) !== linkFor(state))) {   // someone else's view: show it, and leave this visitor's own saved cities alone
+    guest = !fresh; fresh = false;
+    Object.assign(state, link, {noLoc:true});
+  }
+  if (saved || link) syncLink();
+  $('sharedMsg').hidden = !guest;
   state.shiftT = state.mode === 'clock' ? 1 : 0;
 }
 function useDefaults(){ state.cities = snapCities.map(function(c,i){ var o = Object.assign({}, c); o.slot = i; return o; }); }
 function save(){
+  syncLink();
+  if (guest) return;
   try { localStorage.setItem(KEY, JSON.stringify({cities:state.cities.map(function(c){ return {name:c.name, region:c.region, lat:c.lat, lon:c.lon, tz:c.tz, slot:c.slot, off:!!c.off, s:!!c.s, h:!!c.h}; }), noLoc:state.noLoc, unit:state.unit, mode:state.mode, range:state.range})); } catch(e){}
+}
+/* ---------- the view in the address bar: ?city=Name,lat,lon,timezone[,off]&city=...&mode=clock&days=30&unit=C ---------- */
+var guest = false;   // true while showing a shared view to someone who has their own saved cities
+function linkFor(v){
+  if (!v.cities.length) return '';
+  var q = v.cities.map(function(c){
+    var at = function(x){ return String(+(+x).toFixed(c.h ? 1 : 2)); };   // a current location is only shared to within a few miles
+    return 'city=' + encodeURIComponent([c.name || 'Shared location', at(c.lat), at(c.lon)].concat(c.tz || [], c.off ? 'off' : []).join(',')).replace(/%2C/g, ',').replace(/%2F/g, '/').replace(/%20/g, '+');
+  });
+  if (v.mode === 'clock') q.push('mode=clock');
+  if (v.range === 720) q.push('days=30');
+  if (v.unit === 'C') q.push('unit=C');
+  return '?' + q.join('&');
+}
+function readLink(){
+  var p = new URLSearchParams(location.search), seen = {}, cities = [];
+  p.getAll('city').forEach(function(t){
+    var off = /,off$/.test(t), m = /^(.+?),(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:,([A-Za-z][\w+\-\/]*))?$/.exec(t.replace(/,off$/, ''));
+    if (!m || Math.abs(m[2]) > 90 || Math.abs(m[3]) > 180 || cities.length >= MAXC) return;
+    var c = {name:m[1].slice(0, 60), region:'', lat:+m[2], lon:+m[3], tz:m[4] || '', off:off, slot:cities.length}; c.id = cid(c);
+    if (seen[c.id]) return; seen[c.id] = 1;
+    var known = snapCities.concat(PRESETS, POOL).filter(function(k){ return cid(k) === c.id; })[0]; if (known) c.region = known.region;
+    cities.push(c);
+  });
+  return cities.length ? {cities:cities, mode:p.get('mode') === 'clock' ? 'clock' : 'moment', range:p.get('days') === '30' ? 720 : 72, unit:p.get('unit') === 'C' ? 'C' : 'F'} : null;
+}
+function syncLink(){
+  var q = linkFor(state);
+  if (q !== location.search) try { history.replaceState(null, '', location.pathname + q + location.hash); } catch(e){}
 }
 function freeSlot(){ for (var s = 0; s < MAXC; s++) if (!state.cities.some(function(c){ return c.slot === s; })) return s; return 0; }
 
@@ -564,6 +615,10 @@ var NS = 'http://www.w3.org/2000/svg', svg = $('svg'), ctx = null;
 function S(tag, a, parent, text){ var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
 function f1(v){ return Math.round(v * 10) / 10; }
 function smooth(p){ return 'M' + p.map(function(q){ return f1(q[0]) + ',' + f1(q[1]); }).join('L'); }
+function dayMean(p){   // each point becomes the average of the 24 hours around it; the window stops at the ends
+  var w = Math.min(25, p.length);
+  return p.map(function(q, i){ var a = clamp(i - 12, 0, p.length - w), s = 0; for (var k = a; k < a + w; k++) s += p[k][1]; return [q[0], s / w]; });
+}
 function hourLbl(h){ return h === 12 ? 'noon' : (h % 12 || 12) + (h < 12 ? 'am' : 'pm'); }
 
 function drawChart(d){
@@ -598,7 +653,10 @@ function drawChart(d){
     if (xx > m.l + 10 && xx < xr - 6) S('text', {x:f1(xx), y:ph + 19, 'text-anchor':'middle', class:'xlbl' + (lh === 0 && !far ? ' day' : '')}, svg, far ? MON[dd.getUTCMonth()] + ' ' + dd.getUTCDate() : lh === 0 ? fmtDay(tl, 0) : hourLbl(lh));
   }
 
-  // waves: black line on a white casing, one dash pattern per city
+  // waves: black line on a white casing, one dash pattern per city. When days are packed too tightly
+  // for dashes to read (30 days on a phone), the styled line is a 24-hour average over faint hourly readings.
+  var dense = pw / (n / 24) < 14, under = S('g', {opacity:.28}, svg);
+  $('avgNote').hidden = !dense || !rows.length;
   rows.forEach(function(r){
     var run = [], runs = [];
     r.vals.forEach(function(v, i){ if (v == null) { if (run.length) runs.push(run); run = []; } else run.push([X(i), Y(v)]); });
@@ -606,7 +664,7 @@ function drawChart(d){
     runs.forEach(function(p){
       if (p.length < 2) return;
       var path = smooth(p);
-      if (pw / (n / 24) < 14) { S('path', {d:path, fill:'none', stroke:'#000', 'stroke-width':1.4, 'stroke-linejoin':'round'}, svg); return; }
+      if (dense) { S('path', {d:path, fill:'none', stroke:'#000', 'stroke-width':1, 'stroke-linejoin':'round'}, under); path = smooth(dayMean(p)); }
       S('path', {d:path, fill:'none', stroke:'#fff', 'stroke-width':7, 'stroke-linejoin':'round', 'stroke-linecap':'round', opacity:.8}, svg);
       S('path', lineAttrs(r.c.slot, {d:path, stroke:'#000', 'stroke-width':narrow ? 2.8 : 3.2, 'stroke-linejoin':'round'}), svg);
     });
