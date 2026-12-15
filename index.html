@@ -826,7 +826,7 @@ function startGlobe(){
   if (!window.WebGL2RenderingContext || !window.ResizeObserver || !window.IntersectionObserver) return;
   $('viewSeg').hidden = false;
   if (stay || !calm) { showGlobe(true); opening = !stay; }
-  var s = document.createElement('script'); s.src = 'globe.js?v=4';
+  var s = document.createElement('script'); s.src = 'globe.js?v=5';
   var bail = setTimeout(function(){ if (!globe) { s.onload = null; fail(); } }, 7000);
   s.onerror = function(){ clearTimeout(bail); fail(); };
   s.onload = function(){
@@ -837,7 +837,7 @@ function startGlobe(){
     firstLoad.then(function(){
       if (!globe || shown !== 'globe') return;
       if (calm) return;
-      globe.play(function(){ if (opening) setTimeout(function(){ if (opening) showChart(); }, 1100); }, 3.2);
+      globe.play(function(){ if (opening) setTimeout(function(){ if (opening) showChart(); }, 700); }, 2.5);
     });
   };
   document.head.append(s);

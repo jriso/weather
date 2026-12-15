@@ -241,7 +241,7 @@ window.makeGlobe = function(o){
     var dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
     if (playing) { T = Math.min(0, T + dt * d.n / span); if (T >= 0) playing = false; o.onTime(T, playing); if (!playing && onEnd) { var f = onEnd; onEnd = null; f(); } }
     if (mo !== moTo) {
-      mo = moTo > mo ? Math.min(moTo, mo + dt / 1.7) : Math.max(moTo, mo - dt / 1.5);
+      mo = moTo > mo ? Math.min(moTo, mo + dt / 1.4) : Math.max(moTo, mo - dt / 1.5);
       if (T0 < 0) { T = T0 * (1 - ease(mo * 2)); if (mo >= .5) { T = 0; T0 = 0; } o.onTime(T, false); }
       stage.style.setProperty('--globe', (1 - ease(mo * 1.7)).toFixed(3));
     }
