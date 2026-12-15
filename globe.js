@@ -160,7 +160,7 @@ window.makeGlobe = function(o){
     });
     Object.keys(cities).forEach(function(id){ if (!keep[id]) { drop(cities[id]); cities[id].tag.remove(); cities[id].dot.remove(); cities[id].stem.remove(); delete cities[id]; } });
     T = Math.max(T, -d.n);
-    var k = [d.n].concat(order.map(function(c){ return c.r.id; })).join(); if (k !== setKey) { setKey = k; frameAll(); }
+    var k = [d.n].concat(order.map(function(c){ return c.r.id; })).join(); if (k !== setKey || !cam) { setKey = k; frameAll(); }
     kick();
   }
 
@@ -218,7 +218,9 @@ window.makeGlobe = function(o){
   }
   function look(list){ var p = seek(list); if (p) { pose = p; kick(); } }
   function frameAll(){
-    var a = seek(order); if (!a) return; pose = a;
+    var a = seek(order);
+    if (!a) { if (!cam && W) cam = {az:o.home.lon * R - .5, el:24 * R, z:.8 * Math.min(1, W / HT) * Math.sqrt(GAP * GAP - 1) * FOV, ox:0, oy:0}; return; }   // nothing to frame yet: the bare Earth, facing the reader
+    pose = a;
     if (!cam) cam = {az:a.az - .9, el:a.el - .12, z:a.z * .5, ox:0, oy:0};
     kick();
   }
@@ -286,6 +288,7 @@ window.makeGlobe = function(o){
   new ResizeObserver(size).observe(cv); size();
   new IntersectionObserver(function(es){ seen = es[es.length - 1].isIntersecting; last = 0; if (seen) kick(); }).observe(cv);
   document.addEventListener('visibilitychange', function(){ last = 0; kick(); });
+  cv.addEventListener('webglcontextlost', function(e){ e.preventDefault(); d = null; o.onLost(); });
   cv.addEventListener('pointerdown', function(e){ if (!cam) return; drag = {x:e.clientX, y:e.clientY, far:0}; try { cv.setPointerCapture(e.pointerId); } catch(_){} });
   cv.addEventListener('pointermove', function(e){
     if (!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y, k = .0052 / Math.max(.8, cam.z); drag.far += Math.abs(dx) + Math.abs(dy);

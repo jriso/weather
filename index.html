@@ -31,7 +31,7 @@ button,input{font:inherit;color:inherit}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .top button,.invite button{flex:none;border:0;border-radius:99px;background:var(--ink);color:var(--paper);font-weight:700;font-size:14px;padding:7px 16px;cursor:pointer}
 .top button:hover,.invite button:hover{background:#333}
-.invite{margin:0;background:var(--sun);padding:6px 8px 6px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-weight:700;font-size:15px;font-stretch:90%} .invite span{flex:1}
+.invite{margin:0;background:var(--sun);padding:6px 8px 6px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-weight:700;font-size:15px;font-stretch:90%} .invite span{flex:1;min-width:11em;line-height:1.3;text-wrap:pretty} .invite.plain{background:none;padding:0}
 .invite[hidden],.invite button[hidden],.invite a[hidden]{display:none} .invite a{color:inherit;font-size:14px}
 h1{margin:0;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.01em}
 @media (min-width:720px){h1{font-size:30px}}
@@ -41,10 +41,8 @@ h1{margin:0;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.01em
 <body>
 <div class="wrap">
 <header class="top"><h1>Compare Your Weather</h1><button type="button" id="shareBtn">Share</button></header>
-<p class="invite" id="sharedMsg" hidden><span id="sharedText">How does yours compare?</span> <button type="button" id="inviteBtn">Add my city</button> <a id="mineLink" href="./">My cities</a></p>
+<p class="invite" id="sharedMsg" hidden><span id="sharedText" aria-live="polite"></span> <button type="button" id="inviteBtn">Add my city</button> <a id="mineLink" href="./">My cities</a></p>
 
-<style>
-</style>
 
 <style>
 .cities{display:grid;gap:3px;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -155,7 +153,8 @@ h1{margin:0;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.01em
 .gbar button{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;cursor:pointer}
 .gbar input{flex:1;min-width:0;max-width:420px;accent-color:var(--sun);height:28px;margin:0} .gbar output{flex:none;min-width:6.6em;font-weight:700;font-stretch:84%;font-size:14px;font-variant-numeric:tabular-nums}
 .gstage :focus-visible{outline-color:var(--sun)}
-.waiting #chips .cell,.waiting #svg,.waiting #estBar{visibility:hidden}
+.waiting #shareBtn{pointer-events:none}
+.waiting #sharedMsg,.waiting #chips .cell,.waiting #svg,.waiting #estBar{visibility:hidden}
 #ink{transition:opacity .22s} .noink #ink{opacity:0}
 footer{font-size:13px;color:var(--mute)} footer a{color:inherit}
 </style>
@@ -165,7 +164,7 @@ footer{font-size:13px;color:var(--mute)} footer a{color:inherit}
   <button type="button" data-view="globe" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6.900"/><ellipse cx="8" cy="8" rx="3" ry="6.900"/><path d="M1.200 8h13.600"/></svg>Globe</button>
 </div>
 <div class="figure">
-<p class="estbar" id="estBar" hidden>Live weather isn’t reachable. These are estimates.</p>
+<p class="estbar" id="estBar" hidden>Live weather isn’t reachable. Trying again shortly.</p>
 <div class="chartwrap" id="chart">
   <svg id="svg" tabindex="0" role="img" aria-label="Hourly temperature for each city over coloured temperature bands. Use the left and right arrow keys to read values."></svg>
   <div class="tip" id="tip" hidden></div>
@@ -206,12 +205,10 @@ footer{font-size:13px;color:var(--mute)} footer a{color:inherit}
 <footer>Weather from <a href="https://open-meteo.com/">Open-Meteo</a><span id="updated"></span></footer>
 </div>
 
-<script type="application/json" id="snapshot">{"fetchedAt":1797013320000,"t0":1796515200000,"modelled":true,"cities":[{"name":"Brooklyn","region":"New York","lat":40.6782,"lon":-73.9442,"tz":"America/New_York","temps":[49.0,48.1,47.1,46.0,44.9,43.8,42.8,41.9,41.1,40.6,40.2,40.1,40.4,41.4,42.8,44.5,46.4,48.1,49.5,50.5,50.8,50.7,50.3,49.8,49.0,48.1,47.1,46.0,44.9,43.8,42.8,41.9,41.1,40.6,40.2,40.1,40.4,41.4,42.8,44.5,46.4,48.1,49.5,50.5,50.8,50.7,50.3,49.8,49.0,48.1,47.1,46.0,44.9,43.8,42.8,41.9,41.1,40.6,40.2,40.1,40.4,41.4,42.8,44.5,46.4,48.1,49.5,50.5,50.8,50.7,50.3,49.8,49.0,48.1,47.1,46.0,44.9,43.8,42.8,41.9,41.1,40.6,40.2,40.1,40.4,41.4,42.8,44.5,46.4,48.1,49.5,50.5,50.8,50.7,50.3,49.8,49.0,48.1,47.1,46.0,44.9,43.8,42.8,41.9,41.1,40.6,40.2,40.1,40.4,41.4,42.8,44.5,46.4,48.1,49.5,50.5,50.8,50.7,50.3,49.8,49.0,48.1,47.1,46.0,44.9,43.8,42.8,41.9,41.2,40.6,40.3,40.3,40.7,41.7,43.2,45.1,47.0,48.8,50.3,51.2,51.5,51.3,50.8,50.0,49.1,47.9,46.7,45.3,44.0,42.7,41.5,40.5,39.6,38.9,38.5,38.4,38.7,39.5,40.8,42.4,44.0,45.6,46.9,47.7,48.0,47.9,47.6,47.1,46.5,45.7,44.8,43.8,42.9,41.9,41.0,40.2,39.6,39.1,38.8,38.7,39.2,40.5,42.5,44.9,47.5,50.0,51.9,53.2,53.7,53.7,53.7,53.8,53.8,53.9,53.9,54.0,54.1,54.2,54.2,54.3,54.3,54.4,54.4,54.4,54.6,55.3,56.2,57.5,58.7,59.9,60.9,61.6,61.8,61.6,60.9,59.9,58.5,56.8,54.9,52.8,50.8,48.7,46.8,45.1,43.7,42.7,42.0,41.8,42.4,44.0,46.5,49.5,52.8,55.8,58.3,59.9,60.5,60.2,59.4,58.0,56.2,54.0,51.6,48.9,46.2,43.5,41.1,38.9,37.1,35.7,34.9,34.6,34.9,35.8,37.1,38.8,40.5,42.2,43.5,44.4,44.7,44.6,44.3,43.7,43.0,42.2,41.2,40.2,39.1,38.1,37.1,36.3,35.6,35.0,34.7,34.6,34.9,35.9,37.4,39.1,41.1,42.9,44.3,45.3,45.6,45.5,45.2,44.8,44.2,43.5,42.6,41.7,40.9,40.0,39.1,38.4,37.8,37.4,37.1,37.0,37.2]},{"name":"New Orleans","region":"Louisiana","lat":29.9511,"lon":-90.0715,"tz":"America/Chicago","temps":[57.8,56.4,54.8,53.0,51.0,49.0,47.0,45.2,43.6,42.2,41.2,40.6,40.4,41.0,42.6,45.2,48.3,51.7,54.8,57.4,59.0,59.6,59.4,58.8,57.8,56.4,54.8,53.0,51.0,49.0,47.0,45.2,43.6,42.2,41.2,40.6,40.4,41.0,42.6,45.2,48.3,51.7,54.8,57.4,59.0,59.6,59.4,58.8,57.8,56.4,54.8,53.0,51.0,49.0,47.0,45.2,43.6,42.2,41.2,40.6,40.4,41.0,42.6,45.2,48.3,51.7,54.8,57.4,59.0,59.6,59.4,58.8,57.8,56.4,54.8,53.0,51.0,49.0,47.0,45.2,43.6,42.2,41.2,40.6,40.4,41.0,42.6,45.2,48.3,51.7,54.8,57.4,59.0,59.6,59.4,58.8,57.8,56.4,54.8,53.0,51.0,49.0,47.0,45.2,43.6,42.2,41.2,40.6,40.4,41.0,42.6,45.2,48.3,51.7,54.8,57.4,59.0,59.6,59.4,58.8,57.8,56.4,54.8,53.0,51.0,49.0,47.1,45.3,43.7,42.4,41.6,41.1,41.2,42.0,44.0,46.9,50.4,53.9,57.2,59.7,61.2,61.6,61.2,60.7,60.2,59.6,59.1,58.5,58.0,57.5,57.0,56.6,56.3,56.0,55.8,55.6,55.6,55.9,56.7,57.9,59.4,60.9,62.4,63.6,64.4,64.7,64.7,64.6,64.5,64.4,64.2,64.0,63.8,63.7,63.5,63.3,63.1,63.0,62.9,62.8,62.8,62.9,63.2,63.7,64.3,64.9,65.5,66.0,66.3,66.4,66.2,65.4,64.3,62.7,60.8,58.6,56.3,54.0,51.7,49.5,47.6,46.0,44.9,44.1,43.9,44.5,46.3,48.9,52.2,55.8,59.0,61.7,63.5,64.1,63.9,63.2,62.0,60.5,58.6,56.5,54.3,52.0,49.8,47.7,45.8,44.3,43.1,42.4,42.2,42.6,43.6,45.3,47.3,49.4,51.4,53.1,54.1,54.5,54.4,54.0,53.4,52.5,51.5,50.4,49.2,47.9,46.7,45.6,44.6,43.7,43.1,42.7,42.6,43.1,44.7,47.1,50.0,53.2,56.1,58.5,60.1,60.6,60.5,60.1,59.5,58.6,57.6,56.5,55.3,54.0,52.8,51.7,50.7,49.8,49.2,48.8,48.7,49.1,50.4,52.2,54.6,57.0,59.3,61.2,62.5,62.9,62.7,62.2,61.4,60.4,59.1,57.6,56.1,54.5,53.0,51.5,50.2,49.2,48.4,47.9,47.7]},{"name":"Bangkok","region":"Thailand","lat":13.7563,"lon":100.5018,"tz":"Asia/Bangkok","temps":[78.6,79.9,82.0,84.5,87.2,89.7,91.8,93.1,93.6,93.4,92.9,92.1,91.0,89.7,88.2,86.7,85.0,83.5,82.0,80.7,79.6,78.8,78.3,78.1,78.6,79.9,82.0,84.5,87.2,89.7,91.8,93.1,93.6,93.4,92.9,92.1,91.0,89.7,88.2,86.7,85.0,83.5,82.0,80.7,79.6,78.8,78.3,78.1,78.6,79.9,82.0,84.5,87.2,89.7,91.8,93.1,93.6,93.4,92.9,92.1,91.0,89.7,88.2,86.7,85.0,83.5,82.0,80.7,79.6,78.8,78.3,78.1,78.6,79.9,82.0,84.5,87.2,89.7,91.8,93.1,93.6,93.4,92.9,92.1,91.0,89.7,88.2,86.7,85.0,83.5,82.0,80.7,79.6,78.8,78.3,78.1,78.6,79.9,82.0,84.5,87.2,89.7,91.8,93.1,93.6,93.4,92.9,92.1,91.0,89.7,88.2,86.7,85.0,83.5,82.0,80.7,79.6,78.8,78.3,78.1,78.6,79.9,82.0,84.5,87.2,89.7,91.8,93.1,93.6,93.5,93.0,92.3,91.2,90.0,88.6,87.1,85.6,84.1,82.6,81.3,80.2,79.3,78.7,78.4,78.8,80.1,82.1,84.6,87.2,89.8,91.8,93.1,93.6,93.4,92.9,92.1,91.1,89.8,88.3,86.7,85.2,83.6,82.1,80.8,79.8,79.0,78.5,78.3,78.8,80.1,82.2,84.7,87.5,90.0,92.1,93.4,93.9,93.7,93.2,92.4,91.4,90.1,88.6,87.0,85.5,83.9,82.4,81.1,80.1,79.3,78.8,78.6,79.1,80.4,82.5,85.1,87.9,90.5,92.6,93.9,94.4,94.2,93.7,92.9,91.8,90.4,88.9,87.2,85.6,83.9,82.4,81.0,79.9,79.1,78.6,78.4,78.9,80.2,82.2,84.7,87.4,89.9,91.9,93.2,93.7,93.5,93.0,92.2,91.2,89.9,88.4,86.9,85.3,83.8,82.3,81.0,80.0,79.2,78.7,78.5,78.9,80.2,82.2,84.6,87.1,89.5,91.5,92.8,93.2,93.0,92.5,91.7,90.6,89.3,87.8,86.3,84.6,83.1,81.6,80.3,79.2,78.4,77.9,77.7,78.2,79.5,81.5,84.1,86.7,89.2,91.3,92.6,93.1,92.9,92.4,91.6,90.6,89.3,87.8,86.2,84.7,83.1,81.6,80.3,79.3,78.5,78.0,77.8,78.2,79.5,81.5,83.9,86.4,88.8,90.8,92.1,92.5,92.3,91.8,91.0,90.0]}]}</script>
 <script>
 (function(){
 'use strict';
 var H = 3600e3, DAY = 24 * H, MAXC = 6, KEY = 'tempwaves.v1';
-var SNAP = JSON.parse(document.getElementById('snapshot').textContent);
 var PRESETS = [
   {name:'Reykjavik', region:'Iceland', lat:64.1466, lon:-21.9426, tz:'Atlantic/Reykjavik'},
   {name:'London', region:'United Kingdom', lat:51.5074, lon:-0.1278, tz:'Europe/London'},
@@ -264,8 +261,6 @@ function num(v){ var r = Math.round(v); return r < 0 ? '\u2212' + (-r) : String(
 var series = new Map();            // city id -> {t0, temps (°F, hourly), live}
 var fresh = false, locating = false;
 var state = { noLoc:false, editing:null, cities:[], unit:'F', mode:'moment', range:72, view:'chart', live:false, checked:false, updatedAt:0, shiftT:0, hoverI:null };
-var snapCities = SNAP.cities.map(function(c){ return {name:c.name, region:c.region, lat:c.lat, lon:c.lon, tz:c.tz, id:cid(c)}; });
-SNAP.cities.forEach(function(c){ series.set(cid(c), {t0:SNAP.t0, temps:c.temps, live:false}); });
 
 function load(){
   var saved = null;
@@ -282,20 +277,22 @@ function load(){
     if ([72,720].indexOf(saved.range) >= 0) state.range = saved.range;
     if (saved.view === 'globe') state.view = 'globe';
   }
-  if (!state.cities.length) useDefaults();
+  if (!state.cities.length) { fresh = true; useDefaults(); }   // nothing saved, or every city removed
   var link = readLink();
   if (link && (fresh || linkFor(link) !== linkFor(state))) {   // someone else's view: show it, and leave this visitor's own saved cities alone
     invited = true; guest = !fresh; fresh = false;
     Object.assign(state, link, {noLoc:true});
   }
   newcomer = fresh && !link;
-  if (saved || link) syncLink();
-  $('sharedMsg').hidden = !invited; $('mineLink').hidden = !guest;
+  if (!newcomer) syncLink();
+  $('mineLink').hidden = !guest;
   state.shiftT = state.mode === 'clock' ? 1 : 0;
 }
-function useDefaults(){ state.cities = snapCities.map(function(c,i){ var o = Object.assign({}, c); o.slot = i; return o; }); }
+function useDefaults(){ var h = homeGuess(); state.cities = [{name:h.name, region:h.region, lat:h.lat, lon:h.lon, tz:h.tz, id:cid(h), slot:0, g:true}]; }
+var unsaved = false, kept = false;
 function save(){
-  syncLink();
+  if (document.body.classList.contains('waiting')) { unsaved = true; return; }   // the first cities are still being chosen
+  kept = true; syncLink();
   if (guest) return;
   try { localStorage.setItem(KEY, JSON.stringify({cities:state.cities.map(function(c){ return {name:c.name, region:c.region, lat:c.lat, lon:c.lon, tz:c.tz, slot:c.slot, off:!!c.off, s:!!c.s, h:!!c.h, g:!!c.g}; }), noLoc:state.noLoc, unit:state.unit, mode:state.mode, range:state.range, view:state.view})); } catch(e){}
 }
@@ -320,7 +317,7 @@ function readLink(){
     if (!m || Math.abs(m[2]) > 90 || Math.abs(m[3]) > 180 || cities.length >= MAXC) return;
     var c = {name:m[1].slice(0, 60), region:'', lat:+m[2], lon:+m[3], tz:m[4] || '', off:off, slot:cities.length}; c.id = cid(c);
     if (seen[c.id]) return; seen[c.id] = 1;
-    var known = snapCities.concat(PRESETS, POOL).filter(function(k){ return cid(k) === c.id; })[0]; if (known) c.region = known.region;
+    var known = PRESETS.concat(POOL, ZONES).filter(function(k){ return cid(k) === c.id; })[0]; if (known) c.region = known.region;
     cities.push(c);
   });
   return cities.length ? {cities:cities, mode:p.get('mode') === 'clock' ? 'clock' : 'moment', range:p.get('days') === '30' ? 720 : 72, unit:p.get('unit') === 'C' ? 'C' : 'F', view:p.get('view') === 'globe' ? 'globe' : 'chart'} : null;
@@ -437,8 +434,9 @@ function paintChips(d, force){
   $('adder').hidden = full; $('adder').classList.toggle('beside', state.cities.length < 4); $('adder').style.setProperty('--span', 6 - state.cities.length);
   $('locBtn').hidden = here || !state.live || !navigator.geolocation;
   $('inviteBtn').hidden = full || $('locBtn').hidden;
-  $('sharedMsg').hidden = !(invited || newcomer) || (here && !guest) || (newcomer && $('inviteBtn').hidden);   // answered: the prompt has done its job
-  $('sharedText').textContent = here ? 'A shared view' : newcomer ? 'What\u2019s it like where you are?' : 'How does yours compare?';
+  var ask = (invited || newcomer) && !here && !$('inviteBtn').hidden, line = story(), bar = $('sharedMsg'), text = line || (ask ? 'How does yours compare?' : '');
+  $('inviteBtn').hidden = !ask; bar.hidden = !text && !guest; bar.classList.toggle('plain', !ask && !guest);
+  if ($('sharedText').textContent !== text) $('sharedText').textContent = text;
   $('limitMsg').hidden = !full; if (full) $('panel').hidden = true;
 }
 
@@ -481,7 +479,7 @@ function editOptions(old, list, note){
 function editSearch(old, q){
   clearTimeout(editTimer); q = q.trim(); var seq = ++editSeq;
   var free = function(c){ return !state.cities.some(function(o){ return o !== old && km(o, c) < 40; }); };
-  if (!state.live) { editOptions(old, snapCities.filter(function(c){ return free(c) && km(c, old) >= 40; }), 'City search isn\u2019t reachable right now.'); return; }
+  if (!state.live) { editOptions(old, [], 'City search isn\u2019t reachable right now.'); return; }
   if (q.length < 2) { editOptions(old, []); return; }
   editTimer = setTimeout(function(){
     fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&format=json&name=' + encodeURIComponent(q))
@@ -525,7 +523,7 @@ function useLocation(auto){
       .then(function(){ locating = false; });
   }, function(err){
     locating = false;
-    if (!auto) say(err && err.code === 1 ? 'Location is switched off for this page. Allow it in your browser settings, then try again.' : 'Could not find your location. Try again in a moment.');
+    if (!auto) say(err && err.code === 1 ? 'Location is off. Type your city instead.' : 'Couldn\u2019t find you. Type your city instead.');
   }, {maximumAge:600000, timeout:15000});
 }
 // Put the current location on the chart without doubling up: a city already within 40 km becomes the current location.
@@ -544,31 +542,80 @@ function setHere(here, auto){
     if (!auto) { say(versus(c) || 'Added your location.'); }
   });
 }
-// First visit: the main city of the reader's time zone (known without asking), plus the coldest and the warmest place
-// near enough to share one view of the globe. Nothing is saved until they change something.
+// The reader's time zone says roughly where they are without asking.
 var ZONES = 'America/New_York|New York|New York|40.71|-74.01;America/Detroit|Detroit|Michigan|42.33|-83.05;America/Indiana/Indianapolis|Indianapolis|Indiana|39.77|-86.16;America/Kentucky/Louisville|Louisville|Kentucky|38.25|-85.76;America/Chicago|Chicago|Illinois|41.88|-87.63;America/Denver|Denver|Colorado|39.74|-104.99;America/Boise|Boise|Idaho|43.62|-116.2;America/Phoenix|Phoenix|Arizona|33.45|-112.07;America/Los_Angeles|Los Angeles|California|34.05|-118.24;America/Anchorage|Anchorage|Alaska|61.22|-149.9;Pacific/Honolulu|Honolulu|Hawaii|21.31|-157.86;America/Puerto_Rico|San Juan|Puerto Rico|18.47|-66.11;America/Toronto|Toronto|Canada|43.65|-79.38;America/Winnipeg|Winnipeg|Canada|49.9|-97.14;America/Edmonton|Edmonton|Canada|53.55|-113.49;America/Vancouver|Vancouver|Canada|49.28|-123.12;America/Halifax|Halifax|Canada|44.65|-63.57;America/Mexico_City|Mexico City|Mexico|19.43|-99.13;America/Bogota|Bogotá|Colombia|4.71|-74.07;America/Lima|Lima|Peru|-12.05|-77.04;America/Caracas|Caracas|Venezuela|10.48|-66.9;America/Santiago|Santiago|Chile|-33.45|-70.67;America/Argentina/Buenos_Aires|Buenos Aires|Argentina|-34.6|-58.38;America/Sao_Paulo|São Paulo|Brazil|-23.55|-46.63;Europe/London|London|United Kingdom|51.51|-0.13;Europe/Dublin|Dublin|Ireland|53.35|-6.26;Europe/Lisbon|Lisbon|Portugal|38.72|-9.14;Europe/Madrid|Madrid|Spain|40.42|-3.7;Europe/Paris|Paris|France|48.86|2.35;Europe/Brussels|Brussels|Belgium|50.85|4.35;Europe/Amsterdam|Amsterdam|Netherlands|52.37|4.9;Europe/Zurich|Zurich|Switzerland|47.38|8.54;Europe/Berlin|Berlin|Germany|52.52|13.41;Europe/Copenhagen|Copenhagen|Denmark|55.68|12.57;Europe/Oslo|Oslo|Norway|59.91|10.75;Europe/Stockholm|Stockholm|Sweden|59.33|18.07;Europe/Helsinki|Helsinki|Finland|60.17|24.94;Europe/Rome|Rome|Italy|41.9|12.5;Europe/Vienna|Vienna|Austria|48.21|16.37;Europe/Prague|Prague|Czechia|50.08|14.44;Europe/Warsaw|Warsaw|Poland|52.23|21.01;Europe/Budapest|Budapest|Hungary|47.5|19.04;Europe/Athens|Athens|Greece|37.98|23.73;Europe/Bucharest|Bucharest|Romania|44.43|26.1;Europe/Kyiv|Kyiv|Ukraine|50.45|30.52;Europe/Istanbul|Istanbul|Türkiye|41.01|28.98;Europe/Moscow|Moscow|Russia|55.76|37.62;Africa/Cairo|Cairo|Egypt|30.04|31.24;Africa/Lagos|Lagos|Nigeria|6.52|3.38;Africa/Nairobi|Nairobi|Kenya|-1.29|36.82;Africa/Johannesburg|Johannesburg|South Africa|-26.2|28.05;Asia/Jerusalem|Jerusalem||31.77|35.21;Asia/Dubai|Dubai|UAE|25.2|55.27;Asia/Riyadh|Riyadh|Saudi Arabia|24.71|46.68;Asia/Karachi|Karachi|Pakistan|24.86|67.01;Asia/Kolkata|Mumbai|India|19.08|72.88;Asia/Dhaka|Dhaka|Bangladesh|23.81|90.41;Asia/Bangkok|Bangkok|Thailand|13.76|100.5;Asia/Ho_Chi_Minh|Ho Chi Minh City|Vietnam|10.82|106.63;Asia/Jakarta|Jakarta|Indonesia|-6.21|106.85;Asia/Singapore|Singapore|Singapore|1.35|103.82;Asia/Kuala_Lumpur|Kuala Lumpur|Malaysia|3.14|101.69;Asia/Manila|Manila|Philippines|14.6|120.98;Asia/Hong_Kong|Hong Kong||22.32|114.17;Asia/Shanghai|Shanghai|China|31.23|121.47;Asia/Taipei|Taipei|Taiwan|25.03|121.57;Asia/Seoul|Seoul|South Korea|37.57|126.98;Asia/Tokyo|Tokyo|Japan|35.68|139.65;Australia/Perth|Perth|Australia|-31.95|115.86;Australia/Adelaide|Adelaide|Australia|-34.93|138.6;Australia/Brisbane|Brisbane|Australia|-27.47|153.03;Australia/Melbourne|Melbourne|Australia|-37.81|144.96;Australia/Sydney|Sydney|Australia|-33.87|151.21;Pacific/Auckland|Auckland|New Zealand|-36.85|174.76'.split(';').map(function(z){ var p = z.split('|'); return {tz:p[0], name:p[1], region:p[2], lat:+p[3], lon:+p[4]}; });
 var ALIAS = {'Asia/Calcutta':'Asia/Kolkata', 'Asia/Saigon':'Asia/Ho_Chi_Minh', 'Europe/Kiev':'Europe/Kyiv', 'America/Buenos_Aires':'America/Argentina/Buenos_Aires', 'America/Indianapolis':'America/Indiana/Indianapolis', 'America/Louisville':'America/Kentucky/Louisville', 'Asia/Katmandu':'Asia/Kolkata', 'Asia/Colombo':'Asia/Kolkata', 'America/Montreal':'America/Toronto'};
 function homeGuess(){
   var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){}
   tz = ALIAS[tz] || tz; return ZONES.filter(function(z){ return z.tz === tz; })[0] || ZONES[0];
 }
-function greet(){
-  var home = homeGuess(), seen = {};
-  var all = POOL.concat(PRESETS, snapCities, ZONES).filter(function(c){ var id = cid(c); if (seen[id] || km(c, home) < 900) return false; seen[id] = 1; return true; });
-  var arc = function(c){ var R = Math.PI / 180; return Math.acos(clamp(Math.sin(c.lat * R) * Math.sin(home.lat * R) + Math.cos(c.lat * R) * Math.cos(home.lat * R) * Math.cos((c.lon - home.lon) * R), -1, 1)) / R; };
-  var side = function(c){ return Math.abs(home.lat) < 8 || Math.abs(c.lat) < 8 || (c.lat > 0) === (home.lat > 0); };
-  var near = all.filter(function(c){ return side(c) && arc(c) < 48; }), list = near.slice(0, 24);
-  if (list.length < 2) list = all.sort(function(a, b){ return arc(a) - arc(b); }).slice(0, 8);
-  var mk = function(c, slot){ return {name:c.name, region:c.region, lat:c.lat, lon:c.lon, tz:c.tz, id:cid(c), slot:slot}; };
-  home = mk(home, 0); home.g = true; list = list.map(function(c){ return mk(c, 0); });
-  return loadLive([home].concat(list)).then(function(){
-    var now = Date.now(), t = list.filter(function(c){ return tempAt(c, now) != null; }).sort(function(a, b){ return tempAt(a, now) - tempAt(b, now); });
-    if (tempAt(home, now) == null || t.length < 2) throw new Error('no readings');
-    var cold = t[0], warm = t[t.length - 1]; cold.slot = 1; warm.slot = 2;
-    state.cities = [home, cold, warm]; state.live = true; state.updatedAt = Date.now(); state.checked = true; paint();
-  }).catch(function(){ return refresh(); });
+/* ---------- matchups: two well-known cities in the reader's part of the world whose weather is doing something odd ----------
+   "Usual" is the middle value of the gap between them at this same hour over the past 30 days. */
+var REGIONS = {
+  US:'New York|40.71|-74.01|America/New_York;Los Angeles|34.05|-118.24|America/Los_Angeles;Chicago|41.88|-87.63|America/Chicago;Miami|25.76|-80.19|America/New_York;New Orleans|29.95|-90.07|America/Chicago;San Francisco|37.77|-122.42|America/Los_Angeles;Boston|42.36|-71.06|America/New_York;Dallas|32.78|-96.8|America/Chicago;Washington DC|38.91|-77.04|America/New_York;Seattle|47.61|-122.33|America/Los_Angeles;Philadelphia|39.95|-75.17|America/New_York;Houston|29.76|-95.37|America/Chicago;Atlanta|33.75|-84.39|America/New_York;Denver|39.74|-104.99|America/Denver;Las Vegas|36.17|-115.14|America/Los_Angeles;Nashville|36.16|-86.78|America/Chicago;Phoenix|33.45|-112.07|America/Phoenix;Minneapolis|44.98|-93.27|America/Chicago;Detroit|42.33|-83.05|America/Detroit;San Diego|32.72|-117.16|America/Los_Angeles;Portland|45.52|-122.68|America/Los_Angeles;Kansas City|39.1|-94.58|America/Chicago;Salt Lake City|40.76|-111.89|America/Denver;Anchorage|61.22|-149.9|America/Anchorage',
+  CA:'Toronto|43.65|-79.38|America/Toronto;Vancouver|49.28|-123.12|America/Vancouver;Montreal|45.5|-73.57|America/Toronto;New York|40.71|-74.01|America/New_York;Calgary|51.05|-114.07|America/Edmonton;Ottawa|45.42|-75.7|America/Toronto;Los Angeles|34.05|-118.24|America/Los_Angeles;Edmonton|53.55|-113.49|America/Edmonton;Winnipeg|49.9|-97.14|America/Winnipeg;Halifax|44.65|-63.57|America/Halifax;Quebec City|46.81|-71.21|America/Toronto;Chicago|41.88|-87.63|America/Chicago;Seattle|47.61|-122.33|America/Los_Angeles;Boston|42.36|-71.06|America/New_York;Regina|50.45|-104.62|America/Regina;St. John\'s|47.56|-52.71|America/St_Johns;Yellowknife|62.45|-114.37|America/Edmonton;Whitehorse|60.72|-135.06|America/Whitehorse',
+  EU:'London|51.51|-0.13|Europe/London;Paris|48.86|2.35|Europe/Paris;Rome|41.9|12.5|Europe/Rome;Berlin|52.52|13.41|Europe/Berlin;Madrid|40.42|-3.7|Europe/Madrid;Barcelona|41.39|2.17|Europe/Madrid;Amsterdam|52.37|4.9|Europe/Amsterdam;Athens|37.98|23.73|Europe/Athens;Lisbon|38.72|-9.14|Europe/Lisbon;Stockholm|59.33|18.07|Europe/Stockholm;Istanbul|41.01|28.98|Europe/Istanbul;Dublin|53.35|-6.26|Europe/Dublin;Vienna|48.21|16.37|Europe/Vienna;Copenhagen|55.68|12.57|Europe/Copenhagen;Oslo|59.91|10.75|Europe/Oslo;Edinburgh|55.95|-3.19|Europe/London;Munich|48.14|11.58|Europe/Berlin;Milan|45.46|9.19|Europe/Rome;Warsaw|52.23|21.01|Europe/Warsaw;Helsinki|60.17|24.94|Europe/Helsinki;Reykjavik|64.15|-21.94|Atlantic/Reykjavik;Prague|50.08|14.44|Europe/Prague;Kyiv|50.45|30.52|Europe/Kyiv;Moscow|55.76|37.62|Europe/Moscow',
+  LA:'Mexico City|19.43|-99.13|America/Mexico_City;Rio de Janeiro|-22.91|-43.17|America/Sao_Paulo;Buenos Aires|-34.6|-58.38|America/Argentina/Buenos_Aires;São Paulo|-23.55|-46.63|America/Sao_Paulo;Bogotá|4.71|-74.07|America/Bogota;Lima|-12.05|-77.04|America/Lima;Santiago|-33.45|-70.67|America/Santiago;Medellín|6.24|-75.58|America/Bogota;Quito|-0.18|-78.47|America/Guayaquil;Montevideo|-34.9|-56.16|America/Montevideo;La Paz|-16.49|-68.12|America/La_Paz;Guadalajara|20.67|-103.35|America/Mexico_City;Monterrey|25.69|-100.32|America/Monterrey;Havana|23.11|-82.37|America/Havana;San Juan|18.47|-66.11|America/Puerto_Rico;Panama City|8.98|-79.52|America/Panama;Caracas|10.48|-66.9|America/Caracas;Brasília|-15.79|-47.88|America/Sao_Paulo;Ushuaia|-54.8|-68.3|America/Argentina/Ushuaia',
+  EA:'Tokyo|35.68|139.65|Asia/Tokyo;Seoul|37.57|126.98|Asia/Seoul;Shanghai|31.23|121.47|Asia/Shanghai;Beijing|39.9|116.41|Asia/Shanghai;Hong Kong|22.32|114.17|Asia/Hong_Kong;Osaka|34.69|135.5|Asia/Tokyo;Singapore|1.35|103.82|Asia/Singapore;Bangkok|13.76|100.5|Asia/Bangkok;Taipei|25.03|121.57|Asia/Taipei;Busan|35.18|129.08|Asia/Seoul;Sapporo|43.06|141.35|Asia/Tokyo;Hanoi|21.03|105.85|Asia/Bangkok;Ho Chi Minh City|10.82|106.63|Asia/Ho_Chi_Minh;Kyoto|35.01|135.77|Asia/Tokyo;Manila|14.6|120.98|Asia/Manila;Kuala Lumpur|3.14|101.69|Asia/Kuala_Lumpur;Guangzhou|23.13|113.26|Asia/Shanghai;Chengdu|30.57|104.07|Asia/Shanghai;Harbin|45.8|126.53|Asia/Shanghai;Jakarta|-6.21|106.85|Asia/Jakarta;Fukuoka|33.59|130.4|Asia/Tokyo;Ulaanbaatar|47.89|106.91|Asia/Ulaanbaatar',
+  SA:'Mumbai|19.08|72.88|Asia/Kolkata;Delhi|28.61|77.21|Asia/Kolkata;Dubai|25.2|55.27|Asia/Dubai;Bengaluru|12.97|77.59|Asia/Kolkata;Karachi|24.86|67.01|Asia/Karachi;Lahore|31.55|74.34|Asia/Karachi;Kolkata|22.57|88.36|Asia/Kolkata;Dhaka|23.81|90.41|Asia/Dhaka;Chennai|13.08|80.27|Asia/Kolkata;Hyderabad|17.39|78.49|Asia/Kolkata;Riyadh|24.71|46.68|Asia/Riyadh;Doha|25.29|51.53|Asia/Qatar;Kathmandu|27.72|85.32|Asia/Kathmandu;Colombo|6.93|79.86|Asia/Colombo;Tehran|35.69|51.39|Asia/Tehran;Jaipur|26.91|75.79|Asia/Kolkata;Srinagar|34.08|74.8|Asia/Kolkata;Kuwait City|29.38|47.98|Asia/Kuwait;Jerusalem|31.77|35.21|Asia/Jerusalem;Beirut|33.89|35.5|Asia/Beirut',
+  AF:'Cairo|30.04|31.24|Africa/Cairo;Lagos|6.52|3.38|Africa/Lagos;Cape Town|-33.92|18.42|Africa/Johannesburg;Nairobi|-1.29|36.82|Africa/Nairobi;Johannesburg|-26.2|28.05|Africa/Johannesburg;Casablanca|33.57|-7.59|Africa/Casablanca;Accra|5.6|-0.19|Africa/Accra;Addis Ababa|9.03|38.74|Africa/Addis_Ababa;Marrakesh|31.63|-8|Africa/Casablanca;Durban|-29.86|31.02|Africa/Johannesburg;Dakar|14.72|-17.47|Africa/Dakar;Tunis|36.81|10.18|Africa/Tunis;Algiers|36.75|3.06|Africa/Algiers;Kampala|0.35|32.58|Africa/Kampala;Harare|-17.83|31.05|Africa/Harare;Windhoek|-22.56|17.08|Africa/Windhoek;Khartoum|15.5|32.56|Africa/Khartoum;Dar es Salaam|-6.79|39.21|Africa/Dar_es_Salaam',
+  OC:'Sydney|-33.87|151.21|Australia/Sydney;Melbourne|-37.81|144.96|Australia/Melbourne;Auckland|-36.85|174.76|Pacific/Auckland;Brisbane|-27.47|153.03|Australia/Brisbane;Perth|-31.95|115.86|Australia/Perth;Adelaide|-34.93|138.6|Australia/Adelaide;Wellington|-41.29|174.78|Pacific/Auckland;Hobart|-42.88|147.33|Australia/Hobart;Canberra|-35.28|149.13|Australia/Sydney;Gold Coast|-28.02|153.4|Australia/Brisbane;Christchurch|-43.53|172.64|Pacific/Auckland;Darwin|-12.46|130.84|Australia/Darwin;Cairns|-16.92|145.77|Australia/Brisbane;Queenstown|-45.03|168.66|Pacific/Auckland;Alice Springs|-23.7|133.88|Australia/Darwin'
+};
+function regionOf(h){
+  if (/^Europe|^Atlantic/.test(h.tz)) return 'EU'; if (/^Africa/.test(h.tz)) return 'AF'; if (/^Australia|Auckland/.test(h.tz)) return 'OC';
+  if (/^Asia/.test(h.tz)) return h.lon < 93 ? 'SA' : 'EA';
+  if (/Toronto|Winnipeg|Edmonton|Vancouver|Halifax/.test(h.tz)) return 'CA';
+  return h.lat < 24.5 && h.tz !== 'Pacific/Honolulu' ? 'LA' : 'US';
 }
-function surprise(){
+function oddity(a, b){   // how unusual is the gap between two cities right now? all in °F
+  var t = nowT(), n = tempAt(a, t) - tempAt(b, t), gaps = [], da = [], db = []; if (tempAt(a, t) == null || tempAt(b, t) == null) return null;
+  for (var d = 1; d <= 30; d++) { var x = tempAt(a, t - d * DAY), y = tempAt(b, t - d * DAY); if (x != null && y != null) { gaps.push(x - y); da.push(x); db.push(y); } }
+  if (gaps.length < 20) return null;
+  var mid = function(l){ return l.slice().sort(function(p, q){ return p - q; })[l.length >> 1]; }, u = mid(gaps), N = Math.abs(n), U = Math.abs(u);
+  var same = gaps.filter(function(g){ return g * n > 0 && Math.abs(g) >= 1; }).length, score = 0;
+  if (n * u < 0 && N >= 3 && U >= 4 && same <= 8) score = 6 + Math.min(25, N) + Math.min(25, U) - 2 * same;   // the usual order has flipped
+  else if (N < 1.5 && U >= 12) score = Math.min(30, U);                                                          // usually far apart, now level
+  else if (Math.abs(n - u) >= 14) score = Math.abs(n - u) * .6;                                                  // a much bigger or smaller gap than usual
+  if (!score) return null;
+  var lead = Math.abs(tempAt(a, t) - mid(da)) >= Math.abs(tempAt(b, t) - mid(db));   // talk about the city that is acting strangely
+  return {a:lead ? a : b, b:lead ? b : a, u:lead ? u : -u, score:score};
+}
+function tell(o){
+  var t = nowT(), k = state.unit === 'C' ? 1 / 1.8 : 1, va = Math.round(conv(tempAt(o.a, t))), vb = Math.round(conv(tempAt(o.b, t))), g = va - vb, u = Math.round(o.u * k), A = o.a.name || 'Your city', B = o.b.name || 'your city';
+  var way = function(x){ return Math.abs(x) + '° ' + (x > 0 ? 'warmer' : 'colder'); };
+  if (!g) return A + ' and ' + B + ' are both ' + num(va) + '°. This month ' + (u > 0 ? A : B) + ' is usually ' + Math.abs(u) + '° warmer.';
+  return A + ' is ' + way(g) + ' than ' + B + '. This month it\u2019s usually ' + (u ? way(u) : 'about the same') + '.';
+}
+function story(){   // the oddest pair among the cities on screen, if any is odd enough to mention
+  var cs = state.live ? state.cities.filter(function(c){ return !c.off; }) : [], best = null;
+  if (state.mode === 'clock' && shown === 'chart') return '';   // the cards are showing other hours
+  if (dealt() && deals[deal].score) return tell(oddity(deals[deal].a, deals[deal].b) || deals[deal]);
+  cs.forEach(function(a, i){ cs.slice(i + 1).forEach(function(b){ var o = oddity(a, b); if (o && (a.h || b.h)) o.score += 15; if (o && (!best || o.score > best.score)) best = o; }); });
+  return best ? tell(best) : '';
+}
+var deals = [], deal = 0;
+function dealt(){ var p = deals[deal]; return !!p && state.cities.length === 2 && state.cities.every(function(c){ return c.id === p.a.id || c.id === p.b.id; }); }
+function showDeal(i){
+  deal = i; var p = deals[i]; state.hoverI = null;
+  state.cities = [p.a, p.b].map(function(c, k){ return {name:c.name, region:'', lat:c.lat, lon:c.lon, tz:c.tz, id:c.id, slot:k}; });
+  if (kept) save(); paint();
+}
+function greet(){
+  var home = homeGuess(), pool = REGIONS[regionOf(home)].split(';').map(function(z){ var p = z.split('|'); return {name:p[0], lat:+p[1], lon:+p[2], tz:p[3]}; });
+  if (!pool.some(function(c){ return km(c, home) < 40; })) pool.push({name:home.name, lat:home.lat, lon:home.lon, tz:home.tz});
+  pool.forEach(function(c, i){ c.id = cid(c); c.fame = Math.max(0, 5 - i * .35) + (km(c, home) < 40 ? 6 : 0); });   // the lists run from best known to least
+  return loadLive(pool).then(function(){
+    state.live = state.checked = true; state.updatedAt = Date.now();
+    var all = [], used = {}, rest = [];
+    pool.forEach(function(a, i){ pool.slice(i + 1).forEach(function(b){ var apart = km(a, b), o = apart < 5000 ? oddity(a, b) : null; if (o) { o.score += a.fame + b.fame - apart / 800; all.push(o); } }); });
+    all.sort(function(x, y){ return y.score - x.score; }).forEach(function(o){ if (used[o.a.id] || used[o.b.id]) rest.push(o); else { used[o.a.id] = used[o.b.id] = 1; deals.push(o); } });
+    deals = deals.concat(rest).slice(0, 20);
+    if (!deals.length) deals = [{a:pool[0], b:pool[1]}];
+    showDeal(0);
+  }).catch(function(){ state.checked = true; paint(); });
+}
+function surprise(){   // on a dealt matchup, deal the next one; on cities of their own, add a notable place
+  if (dealt() && deals.length > 1) { say(''); showDeal((deal + 1) % deals.length); return; }
   if (!state.live) { say('Live weather isn\u2019t reachable right now.'); return; }
   say('Looking…');
   if (!poolReady) poolReady = loadLive(POOL, 5).catch(function(e){ poolReady = null; throw e; });
@@ -729,9 +776,9 @@ function globeTime(h, on){
   var t = nowT() + h * H, off = deviceOff(t); $('globeWhen').textContent = h > -.01 ? 'Now' : fmtDay(t, off) + ' ' + (state.range > 72 ? (new Date(t + off).getUTCMonth() + 1) + '/' + new Date(t + off).getUTCDate() : fmtClock(Math.round(t / 36e5) * 36e5, off).replace(':00', ''));
 }
 function syncGlobe(){
-  if (!globe || !ctx || document.body.classList.contains('waiting')) return;
+  if (!globe || !ctx) return;
   var tEnd = nowT(), n = state.live ? state.range : 72, lo = Infinity, hi = -Infinity;
-  var rows = state.cities.filter(function(c){ return series.has(c.id) && !c.off; }).map(function(c){
+  var rows = state.cities.filter(function(c){ return loaded && series.has(c.id) && !c.off; }).map(function(c){   // a bare Earth until the first readings are in
     var s = series.get(c.id), f = function(i){ return tempAt(c, tEnd + i * H); };
     for (var i = -n; i <= 0; i++) { var v = f(i); if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
     return {id:c.id, name:sn(c), lat:c.lat, lon:c.lon, slot:c.slot, f:f, stamp:s.t0 + '/' + s.temps.length + '/' + s.live};
@@ -752,8 +799,8 @@ function markView(v){
   $('modeGrp').hidden = v === 'globe'; $('earthGrp').hidden = v !== 'globe';
 }
 function showGlobe(now){
-  opening = false; setHover(null); var st = $('globe'); st.hidden = false; st.classList.remove('done'); svg.classList.add('noink'); markView('globe'); paint();
-  if (globe) { globe.resize(); globe.morph(0, null, now || calm); }
+  opening = false; setHover(null); var st = $('globe'); st.hidden = false; st.classList.remove('done'); svg.classList.add('noink'); markView('globe'); if (!globe && window.makeGlobe) { makeIt(); if (globe && $('earthGrp').querySelector('[data-earth="1"]').getAttribute('aria-pressed') === 'true') globe.setWorld(true).catch(function(){}); }
+  paint(); if (globe) { globe.resize(); globe.morph(0, null, now || calm); }
 }
 function showChart(now){
   now = now || calm; opening = false; markView('chart'); paint();
@@ -762,21 +809,33 @@ function showChart(now){
 }
 // Opening: the last days stream out of each city, then the lines peel off the Earth and unroll into the chart.
 // Touching the globe on the way, or having chosen it before, means staying on it.
+function makeIt(){
+  try { globe = window.makeGlobe({canvas:$('globeCv'), labels:$('globeLabels'), stage:$('globe'), dash:DASH, color:rgbAtF, home:homeGuess(), flat:flatSpot, deg:function(f){ return num(conv(f)) + '°'; }, onTime:globeTime, onLost:lostGlobe,
+    onGrab:function(){ if (opening) { opening = false; globe.stop(); state.view = 'globe'; save(); } }}); } catch(e){ globe = null; if (window.console) console.error(e); }
+  return globe;
+}
+// Phones take graphics memory back from pages in the background. Start again on a clean canvas when the reader returns.
+function lostGlobe(){
+  var old = $('globeCv'); old.replaceWith(old.cloneNode()); $('globeLabels').textContent = ''; globe = null; opening = false;
+  if (shown === 'chart') { showChart(true); return; }
+  var again = function(){ if (document.hidden) return; document.removeEventListener('visibilitychange', again); if (!globe && shown === 'globe') showGlobe(true); };
+  document.addEventListener('visibilitychange', again); setTimeout(again, 300);
+}
 function startGlobe(){
   var stay = state.view === 'globe', fail = function(){ globe = null; $('viewSeg').hidden = true; state.view = 'chart'; showChart(true); };
   if (!window.WebGL2RenderingContext || !window.ResizeObserver || !window.IntersectionObserver) return;
   $('viewSeg').hidden = false;
   if (stay || !calm) { showGlobe(true); opening = !stay; }
-  var s = document.createElement('script'); s.src = 'globe.js?v=3';
+  var s = document.createElement('script'); s.src = 'globe.js?v=4';
   var bail = setTimeout(function(){ if (!globe) { s.onload = null; fail(); } }, 7000);
   s.onerror = function(){ clearTimeout(bail); fail(); };
   s.onload = function(){
     clearTimeout(bail);
-    try { globe = window.makeGlobe({canvas:$('globeCv'), labels:$('globeLabels'), stage:$('globe'), dash:DASH, color:rgbAtF, flat:flatSpot, deg:function(f){ return num(conv(f)) + '°'; }, onTime:globeTime, onGrab:function(){ if (opening) { opening = false; globe.stop(); state.view = 'globe'; save(); } }}); } catch(e){ if (window.console) console.error(e); }
+    makeIt();
     if (!globe) { fail(); return; }
-    if (shown !== 'globe') { syncGlobe(); globe.morph(1, null, true); return; }
-    Promise.race([firstLoad, new Promise(function(r){ setTimeout(r, 4000); })]).then(function(){
-      syncGlobe(); if (shown !== 'globe') return;
+    syncGlobe(); if (shown !== 'globe') { globe.morph(1, null, true); return; }
+    firstLoad.then(function(){
+      if (!globe || shown !== 'globe') return;
       if (calm) return;
       globe.play(function(){ if (opening) setTimeout(function(){ if (opening) showChart(); }, 1100); }, 3.2);
     });
@@ -791,7 +850,7 @@ document.querySelectorAll('[data-view]').forEach(function(b){ b.addEventListener
   if (v === 'globe') showGlobe(); else showChart();
 }); });
 document.querySelectorAll('[data-earth]').forEach(function(b){ b.addEventListener('click', function(){
-  if (!globe) return; var mark = function(x){ document.querySelectorAll('[data-earth]').forEach(function(o){ o.setAttribute('aria-pressed', String(o === x)); }); }; mark(b);
+  if (!globe) return; var mark = function(x){ document.querySelectorAll('[data-earth]').forEach(function(o){ o.setAttribute('aria-pressed', String(o === x)); }); }; mark(b); $('status').hidden = true;
   globe.setWorld(!!b.dataset.earth).catch(function(){ globe.setWorld(false); mark(document.querySelector('[data-earth=""]')); $('status').textContent = 'Live temperatures aren\u2019t reachable right now.'; $('status').hidden = false; });
 }); });
 
@@ -805,7 +864,7 @@ function versus(c){   // "You're 14° warmer than Brooklyn and 21° colder than 
 }
 $('shareBtn').addEventListener('click', function(){
   var r = ranked(), b = this, url = location.origin + location.pathname + linkFor(state);
-  var text = r.length ? 'It\u2019s ' + listing(r.slice(0, 3).map(function(x){ return num(x.v) + '° in ' + (x.c.name || 'my city'); })) + ' right now. What\u2019s it like where you are?' : '';
+  var text = story() ? story() + ' What\u2019s it like where you are?' : r.length ? 'It\u2019s ' + listing(r.slice(0, 3).map(function(x){ return num(x.v) + '° in ' + (x.c.name || 'my city'); })) + ' right now. What\u2019s it like where you are?' : '';
   var copied = function(){ b.textContent = 'Link copied'; setTimeout(function(){ b.textContent = 'Share'; }, 1800); };
   if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({text:text, url:url}).catch(function(){});
   else if (navigator.clipboard) navigator.clipboard.writeText(url).then(copied, function(){ prompt('Copy this link', url); });
@@ -843,8 +902,8 @@ function addCity(c){
   var city = {name:c.name, region:c.region || '', lat:+c.lat, lon:+c.lon, tz:c.tz || '', id:cid(c)};
   var msg = $('panelMsg');
   var dup = nearCity(city); if (dup) { msg.textContent = (dup.h ? city.name + ' is your current location, which' : dn(dup)) + ' is already on the chart.'; return; }
-  if (state.cities.length >= MAXC) { msg.textContent = 'Six cities is the limit. Remove one to add another.'; return; }
-  var done = function(){ city.slot = freeSlot(); state.cities.push(city); save(); $('cityq').value = ''; msg.textContent = ''; paint(); closePanel(); };
+  if (state.cities.length >= MAXC) { msg.textContent = 'Six cities max.'; return; }
+  var done = function(){ if (nearCity(city) || state.cities.length >= MAXC) return; city.slot = freeSlot(); state.cities.push(city); save(); $('cityq').value = ''; msg.textContent = ''; paint(); closePanel(); };
   if (series.has(city.id) && (!state.live || series.get(city.id).live)) { done(); return; }
   msg.textContent = 'Loading ' + city.name + '…';
   loadLive([city]).then(done, function(){ msg.textContent = 'Could not load weather for ' + city.name + '. Check your connection and try again.'; });
@@ -860,11 +919,10 @@ function paintPanel(list){
   res.textContent = '';
   var has = function(c){ return !!nearCity(c); };
   if (!state.live) {
-    snapCities.filter(function(c){ return !has(c); }).forEach(function(c){ res.append(optButton(c)); });
     msg.textContent = state.checked ? 'City search isn\u2019t reachable right now.' : '';
     return;
   }
-  (list || PRESETS.concat(snapCities).filter(function(c){ return !has(c); })).forEach(function(c){ res.append(optButton(c)); });
+  (list || PRESETS.filter(function(c){ return !has(c); })).forEach(function(c){ res.append(optButton(c)); });
   if (!list) msg.textContent = '';
 }
 function closePanel(){ $('panel').hidden = true; searchSeq++; $('cityq').blur(); paintPanel(); }
@@ -896,11 +954,19 @@ $('cityq').addEventListener('input', function(){
 /* ---------- go ---------- */
 load(); document.body.classList.toggle('waiting', newcomer); paint();   // a newcomer's cities are being chosen: show nothing rather than the wrong ones
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if (ctx) drawChart(compute()); });
-var firstLoad = (newcomer ? greet() : refresh()).then(function(){ document.body.classList.remove('waiting'); syncGlobe(); }); startGlobe();
-firstLoad.then(function(){ paintPanel(); if (state.live && navigator.geolocation && !state.noLoc && state.cities.some(function(c){ return c.h; })) useLocation(true); });   // only follows people who already added their location
+function reload(){ return newcomer && !deals.length ? greet() : refresh(); }
+var loaded = false, firstLoad = reload().then(function(){ loaded = true; document.body.classList.remove('waiting'); if (unsaved) save(); paint(); }); startGlobe();
+firstLoad.then(function(){ paintPanel(); follow(); });
+// Someone who added their location is followed when they travel, but only if the browser will not ask again.
+function follow(){
+  if (!state.live || !navigator.geolocation || state.noLoc || !navigator.permissions || !navigator.permissions.query || !state.cities.some(function(c){ return c.h; })) return;
+  navigator.permissions.query({name:'geolocation'}).then(function(p){ if (p.state === 'granted') useLocation(true); }).catch(function(){});
+}
 if (window.ResizeObserver) { var lastW = 0; new ResizeObserver(function(){ var w = $('chart').clientWidth; if (w !== lastW) { lastW = w; if (ctx) drawChart(compute()); } }).observe($('chart')); }
 setInterval(function(){ if (!document.hidden) paint(); }, 60000);
-setInterval(function(){ if (!document.hidden && state.live) refresh(); }, 15 * 60000);
+function stale(){ return loaded && !document.hidden && Date.now() - state.updatedAt > (state.live ? 15 : 1) * 60000; }
+setInterval(function(){ if (stale()) reload(); }, 60000);
+document.addEventListener('visibilitychange', function(){ if (stale()) reload(); });
 })();
 </script>
 </body>
