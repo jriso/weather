@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compare Your Weather</title>
-<meta name="claude:search" content="Compare Your Weather is a weather comparison page that draws recent hourly temperatures for a few cities as black waves over bright weather-map colour bands, one colour for every ten degrees, with each city's latest reading tagged at the right edge. You can tap a city to plot or hide it, add your own location, add or remove cities, ask for a surprise city chosen for how extreme its weather is right now, switch Fahrenheit and Celsius, show the last three or thirty days, and slide the lines so every city is compared at the same clock time instead of day against night. Also called a city temperature comparison or time zone shifted weather chart.">
 <meta name="description" content="Recent temperatures for cities you pick, side by side.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Compare Your Weather">
@@ -50,25 +49,24 @@ h1{margin:0;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.01em
 <style>
 .cities{display:grid;gap:3px;grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (min-width:720px){.cities{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.cell{background:var(--ink);color:var(--paper);position:relative;display:flex;flex-direction:column;min-width:0}
-.cell .nmbtn{border:0;background:none;text-align:left;padding:7px 8px 0;cursor:text;min-width:0}
-.cell .nmbtn .nm span{text-decoration:underline dotted;text-underline-offset:3px}
-.cell .nmedit{padding:5px 8px 0}
-.cell .nmedit input{width:100%;font-size:16px;font-weight:700;padding:1px 0;border:0;border-bottom:2px solid currentColor;border-radius:0;background:none;outline:none}
+.cell{background:#f2f2f2;position:relative;display:flex;flex-direction:column;min-width:0}
+.cell .nmbtn{border:0;background:none;text-align:left;padding:5px 8px 0;cursor:text;min-width:0}
+.cell .nmedit{padding:3px 8px 0}
+.cell .nmedit input{width:100%;font-size:16px;font-weight:700;padding:0;line-height:1.1;border:0;border-bottom:2px solid currentColor;border-radius:0;background:none;outline:none}
 .cell .nmedit input::placeholder{color:inherit;opacity:.55}
 #editResults{margin-top:8px;align-items:center}
 #editResults[hidden]{display:none}
-.cell .main{flex:1;min-width:0;border:0;background:none;color:inherit;text-align:left;padding:3px 8px 6px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;cursor:pointer}
-.cell.off{background:var(--paper);color:var(--mute);box-shadow:inset 0 0 0 2px #bdbdbd}
+.cell .main{flex:1;min-width:0;border:0;background:none;color:inherit;text-align:left;padding:1px 8px 5px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer}
+.cell.off{background:none;color:var(--mute);box-shadow:inset 0 0 0 1.5px #dcdcdc}
 .cell.off .t{opacity:.5}
 .cell .nm{display:flex;align-items:center;gap:4px;font-weight:700;font-stretch:74%;font-size:13.5px;line-height:1.2;padding-right:11px;min-width:0}
-.cell .nm span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
-.cell .nm svg{flex:none;align-self:flex-start;margin-top:4px}
+.cell .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cell .nm svg{flex:none}
 .cell .row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 4px}
-.cell .t{font-weight:900;font-stretch:66%;font-size:36px;line-height:.9}
-.cell .meta{font-size:11.5px;white-space:nowrap}
-.cell .x{position:absolute;top:0;right:0;width:26px;height:26px;padding:0;border:0;background:none;font-size:17px;line-height:1;cursor:pointer}
-.adder{grid-column:1/-1;display:flex;align-items:center;background:#f2f2f2;min-height:52px}
+.cell .t{font-weight:900;font-stretch:66%;font-size:23px;line-height:1}
+.cell .meta{font-size:11.5px;color:var(--mute);white-space:nowrap}
+.cell .x{position:absolute;top:0;right:0;width:26px;height:26px;padding:0;border:0;background:none;color:var(--mute);font-size:16px;line-height:1;cursor:pointer}
+.adder{grid-column:1/-1;display:flex;align-items:center;box-shadow:inset 0 0 0 1.5px #e4e4e4;min-height:40px}
 @media (min-width:720px){.adder.beside{grid-column:auto/span var(--span)}}
 .adder[hidden]{display:none}
 .adder:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}
@@ -103,7 +101,7 @@ h1{margin:0;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.01em
     </div>
   </div>
   <div class="opts" id="editResults" hidden></div>
-  <p class="msg" id="limitMsg" hidden>Six cities is the limit. Remove one to add another.</p>
+  <p class="msg" id="limitMsg" hidden>Six cities max.</p>
   <p class="msg" id="surpriseMsg" aria-live="polite"></p>
   <div class="panel" id="panel" hidden>
     <div class="opts" id="results"></div>
@@ -135,9 +133,7 @@ h1{margin:0;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.01em
 .tip .r{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .tip .r i{width:10px;height:10px;flex:none}
 .tip .r b{font-weight:800;min-width:2.2em}
-.note{margin:0;max-width:64ch}
-.note.est{background:#fff3a8;padding:12px 14px}
-.note.est[hidden]{display:none}
+.note{margin:0;max-width:64ch;font-size:14px;color:var(--mute)} .note[hidden],.msg[hidden]{display:none}
 .figure{position:relative}
 .seg{display:flex;width:max-content;background:#f2f2f2;border-radius:99px;padding:3px}
 .seg[hidden]{display:none}
@@ -153,17 +149,13 @@ h1{margin:0;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.01em
 @media (max-width:560px){.gtag{font-size:13px;font-stretch:72%}}
 .gtag.far{opacity:.72} .gtag.far::after{content:" \21BB"}
 .gdot{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#fff;border:2.5px solid #000;box-shadow:0 0 0 1.5px rgb(255 255 255 / var(--globe))}
+.gstem{width:1.5px;margin-left:-.75px;background:#fff;transform-origin:50% 0}
+.gstem::after{content:'';position:absolute;bottom:-2.5px;left:-1.75px;width:5px;height:5px;border-radius:50%;background:#fff}
 .gbar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:0 16px 12px;color:#fff;opacity:var(--globe)}
 .gbar button{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;cursor:pointer}
 .gbar input{flex:1;min-width:0;max-width:420px;accent-color:var(--sun);height:28px;margin:0} .gbar output{flex:none;min-width:6.6em;font-weight:700;font-stretch:84%;font-size:14px;font-variant-numeric:tabular-nums}
 .gstage :focus-visible{outline-color:var(--sun)}
 #ink{transition:opacity .22s} .noink #ink{opacity:0}
-summary{cursor:pointer;font-weight:700;padding:4px 0}
-.tbl{overflow-x:auto;margin-top:6px}
-table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;min-width:100%}
-th,td{text-align:right;padding:7px 12px 7px 0;border-bottom:1px solid var(--rule);white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-th{font-weight:700}
 footer{font-size:13px;color:var(--mute)} footer a{color:inherit}
 </style>
 
@@ -172,7 +164,7 @@ footer{font-size:13px;color:var(--mute)} footer a{color:inherit}
   <button type="button" data-view="globe" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6.900"/><ellipse cx="8" cy="8" rx="3" ry="6.900"/><path d="M1.200 8h13.600"/></svg>Globe</button>
 </div>
 <div class="figure">
-<p class="estbar" id="estBar" hidden>Estimated shape, not real readings.</p>
+<p class="estbar" id="estBar" hidden>Live weather isn’t reachable. These are estimates.</p>
 <div class="chartwrap" id="chart">
   <svg id="svg" tabindex="0" role="img" aria-label="Hourly temperature for each city over coloured temperature bands. Use the left and right arrow keys to read values."></svg>
   <div class="tip" id="tip" hidden></div>
@@ -194,32 +186,23 @@ footer{font-size:13px;color:var(--mute)} footer a{color:inherit}
     <button type="button" id="modeMoment" data-k="mode" data-v="moment" aria-pressed="true">Right Now</button>
   </div>
   <div class="grp" role="group" aria-label="How far back" id="rangeGrp" hidden>
-    <span>Show the last</span>
     <button type="button" id="r72" data-k="range" data-v="72" aria-pressed="true">3 days</button>
     <button type="button" id="r720" data-k="range" data-v="720" aria-pressed="false">30 days</button>
   </div>
   <div class="grp" role="group" aria-label="Units">
-    <span>in</span>
     <button type="button" id="uF" data-k="unit" data-v="F" aria-pressed="true">°F</button>
     <button type="button" id="uC" data-k="unit" data-v="C" aria-pressed="false">°C</button>
   </div>
   <div class="grp" role="group" aria-label="Colors on the globe" id="earthGrp" hidden>
-    <span>Earth</span>
-    <button type="button" data-earth="" aria-pressed="true">Plain</button>
+    <button type="button" data-earth="" aria-pressed="true">Plain Earth</button>
     <button type="button" data-earth="1" aria-pressed="false">Live temperatures</button>
   </div>
 </section>
-<p class="msg" id="status">Checking for live readings</p>
+<p class="msg" id="status" hidden></p>
 
-<p class="note" id="avgNote" hidden>Bold lines are each city's 24-hour average. The faint lines behind them are the hourly readings.</p>
+<p class="note" id="avgNote" hidden>Bold is the 24-hour average. Faint is hourly.</p>
 <p class="note" id="explain"></p>
-<p class="note est" id="estNote" hidden></p>
-<details>
-  <summary>See the numbers</summary>
-  <div class="tbl"><table id="table"></table></div>
-</details>
-
-<footer>Hourly temperatures from <a href="https://open-meteo.com/">Open-Meteo</a> when live readings are reachable.</footer>
+<footer>Weather from <a href="https://open-meteo.com/">Open-Meteo</a><span id="updated"></span></footer>
 </div>
 
 <script type="application/json" id="snapshot">{"fetchedAt":1797013320000,"t0":1796515200000,"modelled":true,"cities":[{"name":"Brooklyn","region":"New York","lat":40.6782,"lon":-73.9442,"tz":"America/New_York","temps":[49.0,48.1,47.1,46.0,44.9,43.8,42.8,41.9,41.1,40.6,40.2,40.1,40.4,41.4,42.8,44.5,46.4,48.1,49.5,50.5,50.8,50.7,50.3,49.8,49.0,48.1,47.1,46.0,44.9,43.8,42.8,41.9,41.1,40.6,40.2,40.1,40.4,41.4,42.8,44.5,46.4,48.1,49.5,50.5,50.8,50.7,50.3,49.8,49.0,48.1,47.1,46.0,44.9,43.8,42.8,41.9,41.1,40.6,40.2,40.1,40.4,41.4,42.8,44.5,46.4,48.1,49.5,50.5,50.8,50.7,50.3,49.8,49.0,48.1,47.1,46.0,44.9,43.8,42.8,41.9,41.1,40.6,40.2,40.1,40.4,41.4,42.8,44.5,46.4,48.1,49.5,50.5,50.8,50.7,50.3,49.8,49.0,48.1,47.1,46.0,44.9,43.8,42.8,41.9,41.1,40.6,40.2,40.1,40.4,41.4,42.8,44.5,46.4,48.1,49.5,50.5,50.8,50.7,50.3,49.8,49.0,48.1,47.1,46.0,44.9,43.8,42.8,41.9,41.2,40.6,40.3,40.3,40.7,41.7,43.2,45.1,47.0,48.8,50.3,51.2,51.5,51.3,50.8,50.0,49.1,47.9,46.7,45.3,44.0,42.7,41.5,40.5,39.6,38.9,38.5,38.4,38.7,39.5,40.8,42.4,44.0,45.6,46.9,47.7,48.0,47.9,47.6,47.1,46.5,45.7,44.8,43.8,42.9,41.9,41.0,40.2,39.6,39.1,38.8,38.7,39.2,40.5,42.5,44.9,47.5,50.0,51.9,53.2,53.7,53.7,53.7,53.8,53.8,53.9,53.9,54.0,54.1,54.2,54.2,54.3,54.3,54.4,54.4,54.4,54.6,55.3,56.2,57.5,58.7,59.9,60.9,61.6,61.8,61.6,60.9,59.9,58.5,56.8,54.9,52.8,50.8,48.7,46.8,45.1,43.7,42.7,42.0,41.8,42.4,44.0,46.5,49.5,52.8,55.8,58.3,59.9,60.5,60.2,59.4,58.0,56.2,54.0,51.6,48.9,46.2,43.5,41.1,38.9,37.1,35.7,34.9,34.6,34.9,35.8,37.1,38.8,40.5,42.2,43.5,44.4,44.7,44.6,44.3,43.7,43.0,42.2,41.2,40.2,39.1,38.1,37.1,36.3,35.6,35.0,34.7,34.6,34.9,35.9,37.4,39.1,41.1,42.9,44.3,45.3,45.6,45.5,45.2,44.8,44.2,43.5,42.6,41.7,40.9,40.0,39.1,38.4,37.8,37.4,37.1,37.0,37.2]},{"name":"New Orleans","region":"Louisiana","lat":29.9511,"lon":-90.0715,"tz":"America/Chicago","temps":[57.8,56.4,54.8,53.0,51.0,49.0,47.0,45.2,43.6,42.2,41.2,40.6,40.4,41.0,42.6,45.2,48.3,51.7,54.8,57.4,59.0,59.6,59.4,58.8,57.8,56.4,54.8,53.0,51.0,49.0,47.0,45.2,43.6,42.2,41.2,40.6,40.4,41.0,42.6,45.2,48.3,51.7,54.8,57.4,59.0,59.6,59.4,58.8,57.8,56.4,54.8,53.0,51.0,49.0,47.0,45.2,43.6,42.2,41.2,40.6,40.4,41.0,42.6,45.2,48.3,51.7,54.8,57.4,59.0,59.6,59.4,58.8,57.8,56.4,54.8,53.0,51.0,49.0,47.0,45.2,43.6,42.2,41.2,40.6,40.4,41.0,42.6,45.2,48.3,51.7,54.8,57.4,59.0,59.6,59.4,58.8,57.8,56.4,54.8,53.0,51.0,49.0,47.0,45.2,43.6,42.2,41.2,40.6,40.4,41.0,42.6,45.2,48.3,51.7,54.8,57.4,59.0,59.6,59.4,58.8,57.8,56.4,54.8,53.0,51.0,49.0,47.1,45.3,43.7,42.4,41.6,41.1,41.2,42.0,44.0,46.9,50.4,53.9,57.2,59.7,61.2,61.6,61.2,60.7,60.2,59.6,59.1,58.5,58.0,57.5,57.0,56.6,56.3,56.0,55.8,55.6,55.6,55.9,56.7,57.9,59.4,60.9,62.4,63.6,64.4,64.7,64.7,64.6,64.5,64.4,64.2,64.0,63.8,63.7,63.5,63.3,63.1,63.0,62.9,62.8,62.8,62.9,63.2,63.7,64.3,64.9,65.5,66.0,66.3,66.4,66.2,65.4,64.3,62.7,60.8,58.6,56.3,54.0,51.7,49.5,47.6,46.0,44.9,44.1,43.9,44.5,46.3,48.9,52.2,55.8,59.0,61.7,63.5,64.1,63.9,63.2,62.0,60.5,58.6,56.5,54.3,52.0,49.8,47.7,45.8,44.3,43.1,42.4,42.2,42.6,43.6,45.3,47.3,49.4,51.4,53.1,54.1,54.5,54.4,54.0,53.4,52.5,51.5,50.4,49.2,47.9,46.7,45.6,44.6,43.7,43.1,42.7,42.6,43.1,44.7,47.1,50.0,53.2,56.1,58.5,60.1,60.6,60.5,60.1,59.5,58.6,57.6,56.5,55.3,54.0,52.8,51.7,50.7,49.8,49.2,48.8,48.7,49.1,50.4,52.2,54.6,57.0,59.3,61.2,62.5,62.9,62.7,62.2,61.4,60.4,59.1,57.6,56.1,54.5,53.0,51.5,50.2,49.2,48.4,47.9,47.7]},{"name":"Bangkok","region":"Thailand","lat":13.7563,"lon":100.5018,"tz":"Asia/Bangkok","temps":[78.6,79.9,82.0,84.5,87.2,89.7,91.8,93.1,93.6,93.4,92.9,92.1,91.0,89.7,88.2,86.7,85.0,83.5,82.0,80.7,79.6,78.8,78.3,78.1,78.6,79.9,82.0,84.5,87.2,89.7,91.8,93.1,93.6,93.4,92.9,92.1,91.0,89.7,88.2,86.7,85.0,83.5,82.0,80.7,79.6,78.8,78.3,78.1,78.6,79.9,82.0,84.5,87.2,89.7,91.8,93.1,93.6,93.4,92.9,92.1,91.0,89.7,88.2,86.7,85.0,83.5,82.0,80.7,79.6,78.8,78.3,78.1,78.6,79.9,82.0,84.5,87.2,89.7,91.8,93.1,93.6,93.4,92.9,92.1,91.0,89.7,88.2,86.7,85.0,83.5,82.0,80.7,79.6,78.8,78.3,78.1,78.6,79.9,82.0,84.5,87.2,89.7,91.8,93.1,93.6,93.4,92.9,92.1,91.0,89.7,88.2,86.7,85.0,83.5,82.0,80.7,79.6,78.8,78.3,78.1,78.6,79.9,82.0,84.5,87.2,89.7,91.8,93.1,93.6,93.5,93.0,92.3,91.2,90.0,88.6,87.1,85.6,84.1,82.6,81.3,80.2,79.3,78.7,78.4,78.8,80.1,82.1,84.6,87.2,89.8,91.8,93.1,93.6,93.4,92.9,92.1,91.1,89.8,88.3,86.7,85.2,83.6,82.1,80.8,79.8,79.0,78.5,78.3,78.8,80.1,82.2,84.7,87.5,90.0,92.1,93.4,93.9,93.7,93.2,92.4,91.4,90.1,88.6,87.0,85.5,83.9,82.4,81.1,80.1,79.3,78.8,78.6,79.1,80.4,82.5,85.1,87.9,90.5,92.6,93.9,94.4,94.2,93.7,92.9,91.8,90.4,88.9,87.2,85.6,83.9,82.4,81.0,79.9,79.1,78.6,78.4,78.9,80.2,82.2,84.7,87.4,89.9,91.9,93.2,93.7,93.5,93.0,92.2,91.2,89.9,88.4,86.9,85.3,83.8,82.3,81.0,80.0,79.2,78.7,78.5,78.9,80.2,82.2,84.6,87.1,89.5,91.5,92.8,93.2,93.0,92.5,91.7,90.6,89.3,87.8,86.3,84.6,83.1,81.6,80.3,79.2,78.4,77.9,77.7,78.2,79.5,81.5,84.1,86.7,89.2,91.3,92.6,93.1,92.9,92.4,91.6,90.6,89.3,87.8,86.2,84.7,83.1,81.6,80.3,79.3,78.5,78.0,77.8,78.2,79.5,81.5,83.9,86.4,88.8,90.8,92.1,92.5,92.3,91.8,91.0,90.0]}]}</script>
@@ -417,16 +400,6 @@ function compute(){
 
 /* ---------- headline, chips, notes, table ---------- */
 function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-function paintHead(d){
-  var ok = d.rows.filter(function(r){ return r.last != null; }).sort(function(a,b){ return b.last - a.last; });
-  var h = $('say'), about = state.live ? '' : 'about ';
-  var when = d.clock ? 'at ' + fmtClock(d.tEnd, d.minOff).replace(' ', '\u00a0') + ' in each city' : 'right now';
-  if (!ok.length) { h.textContent = 'Add a city to start comparing.'; return; }
-  if (ok.length === 1) { h.textContent = ok[0].c.name + ' is ' + about + Math.round(ok[0].last) + '° ' + when + '.'; return; }
-  var hot = ok[0], cold = ok[ok.length - 1], g = Math.round(hot.last) - Math.round(cold.last);
-  h.textContent = g === 0 ? hot.c.name + ' and ' + cold.c.name + ' are level ' + when + '.'
-    : hot.c.name + ' is ' + about + g + '° warmer than ' + cold.c.name + ' ' + when + '.';
-}
 function paintChips(d, force){
   if (state.editing && !force && $('editInput')) return;   // never rebuild the cards under someone who is typing
   var box = $('chips'); box.textContent = '';
@@ -434,10 +407,10 @@ function paintChips(d, force){
   state.cities.forEach(function(c){
     var onGlobe = shown === 'globe', r = byId[c.id], on = !c.off, cur = r ? r.last : null;   // the globe always shows this moment
     if ((!r || onGlobe) && series.has(c.id)) { var v = tempAt(c, d.tEnd); cur = v == null ? null : conv(v); }
-    var has = cur != null, ink = on ? '#fff' : '#595959';
+    var has = cur != null, ink = on ? '#000' : '#8a8a8a';
     var cell = el('div', 'cell' + (on ? '' : ' off'));
     var main = el('button', 'main'); main.type = 'button'; main.setAttribute('aria-pressed', String(on));
-    var nm = el('div', 'nm'); nm.append(sample(c.slot, ink, 18), el('span', '', dn(c)));
+    var nm = el('div', 'nm'); nm.append(sample(c.slot, ink, 18), el('span', '', sn(c))); if (c.h) nm.insertAdjacentHTML('beforeend', '<svg width="10" height="10" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M13.4.6 8.3 13.4 6.4 7.6.6 5.7z"/></svg>');
     var meta = !on ? 'hidden' : !r ? 'no data' : (d.clock && !onGlobe ? (r.shift ? fmtShift(r.shift) + ' ago' : 'now') : fmtClock(Date.now(), r.off));
     var row = el('div', 'row'); row.append(el('div', 't', has ? num(cur) + '°' : '–'), el('div', 'meta', meta));
     main.append(row); main.title = (on ? 'Hide ' : 'Plot ') + dn(c);
@@ -506,8 +479,8 @@ function editOptions(old, list, note){
 function editSearch(old, q){
   clearTimeout(editTimer); q = q.trim(); var seq = ++editSeq;
   var free = function(c){ return !state.cities.some(function(o){ return o !== old && km(o, c) < 40; }); };
-  if (!state.live) { editOptions(old, snapCities.filter(function(c){ return free(c) && km(c, old) >= 40; }), 'Searching for any city needs live readings, which are blocked where you are viewing this.'); return; }
-  if (q.length < 2) { editOptions(old, [], 'Type a city, then pick it here.'); return; }
+  if (!state.live) { editOptions(old, snapCities.filter(function(c){ return free(c) && km(c, old) >= 40; }), 'City search isn\u2019t reachable right now.'); return; }
+  if (q.length < 2) { editOptions(old, []); return; }
   editTimer = setTimeout(function(){
     fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&format=json&name=' + encodeURIComponent(q))
       .then(function(r){ if (!r.ok) throw 0; return r.json(); })
@@ -541,7 +514,7 @@ function placeName(lat, lon){
 function useLocation(auto){
   if (locating) return; locating = true;
   var first = auto && fresh; fresh = false;
-  if (!auto) { state.noLoc = false; say('Asking your browser where you are…'); }
+  if (!auto) { state.noLoc = false; say('Finding you…'); }
   navigator.geolocation.getCurrentPosition(function(pos){
     var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){}
     var here = {name:'', region:'', lat:Math.round(pos.coords.latitude * 100) / 100, lon:Math.round(pos.coords.longitude * 100) / 100, tz:tz};
@@ -567,7 +540,7 @@ function setHere(here, auto){
     if (!near) c.slot = freeSlot();
     state.cities.unshift(c);
     save(); paint(); paintPanel();
-    if (!auto) { say(versus(c) || 'Added your current location, rounded to about a mile.'); }
+    if (!auto) { say(versus(c) || 'Added your location.'); }
   });
 }
 // First visit: start from where you are, plus the biggest temperature gap right now and the far side of the clock.
@@ -584,75 +557,40 @@ function startFrom(here){
     state.cities = [here, mk(a, 1), mk(b, 2)];
     save(); paint(); paintPanel();
     var u = state.unit, hrs = Math.round((b.dh <= 12 ? b.dh : 24 - b.dh) * 2) / 2;
-    say('Starting from where you are. ' + a.c.name + ' is the biggest gap from you right now, ' + Math.round(u === 'C' ? a.gap / 1.8 : a.gap) + '°' + u + (a.t < t0 ? ' colder' : ' warmer') + '. ' + b.c.name + ' is on the far side of the clock, ' + hrs + ' hours ' + (b.dh <= 12 ? 'ahead' : 'behind') + '.');
+    say(a.c.name + ' is ' + Math.round(u === 'C' ? a.gap / 1.8 : a.gap) + '° ' + (a.t < t0 ? 'colder' : 'warmer') + ' than you. ' + b.c.name + ' is ' + hrs + ' hours ' + (b.dh <= 12 ? 'ahead' : 'behind') + '.');
     return loadLive(state.cities).then(paint, function(){});
   });
 }
 function surprise(){
-  if (!state.live) { say(state.checked ? 'Surprise cities need live readings, which are blocked where you are viewing this. On an ordinary web host this button works.' : 'Still checking for live readings. Try again in a moment.'); return; }
-  say('Looking around the world…');
+  if (!state.live) { say('Live weather isn\u2019t reachable right now.'); return; }
+  say('Looking…');
   if (!poolReady) poolReady = loadLive(POOL, 5).catch(function(e){ poolReady = null; throw e; });
   poolReady.then(pickSurprise, function(){ say('Could not load the surprise cities. Check your connection and try again.'); });
 }
 function pickSurprise(){
-  var now = Date.now(), u = state.unit, deg = function(f){ return num(u === 'C' ? (f - 32) / 1.8 : f) + '°' + u; }, span = function(f){ return Math.round(u === 'C' ? f / 1.8 : f) + '°' + u; };
+  var now = Date.now(), u = state.unit, deg = function(f){ return num(u === 'C' ? (f - 32) / 1.8 : f) + '°' + u; };
   var cand = POOL.filter(function(c){ return !nearCity(c); }).map(function(c){
     var cur = tempAt(c, now), lo = Infinity, hi = -Infinity;
     for (var i = 0; i <= 72; i++) { var v = tempAt(c, now - i * H); if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
     return {c:c, cur:cur, swing:hi - lo};
   }).filter(function(x){ return x.cur != null && isFinite(x.swing); });
   if (!cand.length) { say('Every surprise city is already on your chart.'); return; }
-  var kind = ['coldest','hottest','swing','steady'][angle++ % 4], n = cand.length + ' notable places not on your chart', pick, line;
-  if (kind === 'coldest') { pick = cand.sort(function(a,b){ return a.cur - b.cur; })[0]; line = ' is the coldest of ' + n + ' right now, at ' + deg(pick.cur) + '. '; }
-  else if (kind === 'hottest') { pick = cand.sort(function(a,b){ return b.cur - a.cur; })[0]; line = ' is the hottest of ' + n + ' right now, at ' + deg(pick.cur) + '. '; }
-  else if (kind === 'swing') { pick = cand.sort(function(a,b){ return b.swing - a.swing; })[0]; line = ' has swung ' + span(pick.swing) + ' in three days, the widest of ' + n + '. '; }
-  else { pick = cand.sort(function(a,b){ return a.swing - b.swing; })[0]; line = ' has moved only ' + span(pick.swing) + ' in three days, the steadiest of ' + n + '. '; }
+  var by = [function(a,b){ return a.cur - b.cur; }, function(a,b){ return b.cur - a.cur; }, function(a,b){ return b.swing - a.swing; }, function(a,b){ return a.swing - b.swing; }][angle++ % 4], pick = cand.sort(by)[0];   // in turn: coldest, hottest, widest swing, steadiest
   if (state.cities.length >= MAXC) { angle--; say(''); return; }
   var c = pick.c;
   state.cities.push({name:c.name, region:c.region, lat:c.lat, lon:c.lon, tz:c.tz, id:c.id, slot:freeSlot(), s:true});
   save(); paint(); paintPanel();
-  say(c.name + line + c.hook);
+  say(c.name + ', ' + deg(pick.cur) + '. ' + c.hook);
   loadLive([c]).then(paint, function(){});
 }
 function paintStatus(){
   $('rangeGrp').hidden = !state.live;
-  $('status').textContent = state.live ? 'Live readings, updated ' + fmtClock(state.updatedAt, deviceOff(state.updatedAt))
-    : state.checked ? 'Estimated curves' : 'Checking for live readings';
+  $('updated').textContent = state.live ? ', ' + fmtClock(state.updatedAt, deviceOff(state.updatedAt)) : '';
 }
 function paintNotes(d){
-  var ex = $('explain');
-  if (shown === 'globe') {
-    ex.textContent = 'Each city trails its last ' + (d.n > 72 ? '30' : '3') + ' days behind it. Taller is warmer.';
-  } else if (d.clock) {
-    var moved = d.rows.filter(function(r){ return r.shift > 0; }).map(function(r){ return sn(r.c) + ' by ' + fmtShift(r.shift); });
-    ex.textContent = moved.length
-      ? 'Each line is slid back until the clocks match: ' + moved.join(', ') + '. The right edge is the latest ' + fmtClock(d.tEnd, d.minOff) + ' each city has had, so every city is at the same time of day.'
-      : 'These cities already share a clock, so nothing needed sliding.';
-  } else {
-    ex.textContent = 'Every line shows the same instant, in your time zone. Cities far apart are in different parts of their day.';
-  }
+  var t = shown === 'globe' ? 'Taller is warmer.' : d.clock ? 'Shifted so every city is at the same local time.' : '';
+  $('explain').textContent = t; $('explain').hidden = !t;
   $('estBar').hidden = state.live || !state.checked;
-  var en = $('estNote');
-  en.hidden = state.live || !state.checked;
-  if (!en.hidden) {
-    var f = SNAP.fetchedAt, off = deviceOff(f);
-    en.textContent = 'Live weather is blocked where you are viewing this, so these curves are estimated from daily highs and lows fetched ' +
-      fmtDay(f, off) + ' ' + new Date(f + off).getUTCDate() + ' at ' + fmtClock(f, off) + '. They are not hourly readings.' +
-      (Date.now() > d.tEnd + H ? ' The estimate has run out, so the chart stops at its last hour.' : '') +
-      ' Put on an ordinary web host, this page loads real hourly readings and lets you search for any city.';
-  }
-}
-function paintTable(d){
-  var t = $('table'); t.textContent = '';
-  var hr = el('tr'); ['City', d.clock ? 'Latest shown' : 'Now', 'Low', 'High', 'Local time', 'Slid back'].forEach(function(h){ hr.append(el('th', '', h)); });
-  t.append(hr);
-  d.rows.forEach(function(r){
-    var v = r.vals.filter(function(x){ return x != null; }), tr = el('tr');
-    var f = function(x){ return x == null || !isFinite(x) ? '–' : num(x) + '°' + state.unit; };
-    [dn(r.c) + (r.c.region ? ', ' + r.c.region : ''), f(r.last), f(Math.min.apply(null, v)), f(Math.max.apply(null, v)), fmtClock(Date.now(), r.off), d.clock ? fmtShift(r.shift) : '0 h']
-      .forEach(function(x){ tr.append(el('td', '', x)); });
-    t.append(tr);
-  });
 }
 
 /* ---------- chart ---------- */
@@ -822,7 +760,7 @@ function startGlobe(){
   if (!window.WebGL2RenderingContext || !window.ResizeObserver || !window.IntersectionObserver) return;
   $('viewSeg').hidden = false;
   if (stay || !calm) { showGlobe(true); opening = !stay; }
-  var s = document.createElement('script'); s.src = 'globe.js?v=2';
+  var s = document.createElement('script'); s.src = 'globe.js?v=3';
   var bail = setTimeout(function(){ if (!globe) { s.onload = null; fail(); } }, 7000);
   s.onerror = function(){ clearTimeout(bail); fail(); };
   s.onload = function(){
@@ -847,7 +785,7 @@ document.querySelectorAll('[data-view]').forEach(function(b){ b.addEventListener
 }); });
 document.querySelectorAll('[data-earth]').forEach(function(b){ b.addEventListener('click', function(){
   if (!globe) return; var mark = function(x){ document.querySelectorAll('[data-earth]').forEach(function(o){ o.setAttribute('aria-pressed', String(o === x)); }); }; mark(b);
-  globe.setWorld(!!b.dataset.earth).catch(function(){ globe.setWorld(false); mark(document.querySelector('[data-earth=""]')); $('status').textContent = 'World temperatures are not reachable right now.'; });
+  globe.setWorld(!!b.dataset.earth).catch(function(){ globe.setWorld(false); mark(document.querySelector('[data-earth=""]')); $('status').textContent = 'Live temperatures aren\u2019t reachable right now.'; $('status').hidden = false; });
 }); });
 
 /* ---------- sharing ---------- */
@@ -870,7 +808,7 @@ $('shareBtn').addEventListener('click', function(){
 /* ---------- paint everything ---------- */
 function paint(){
   var d = compute();
-  paintChips(d); paintStatus(); paintNotes(d); paintTable(d); drawChart(d); syncGlobe();
+  paintChips(d); paintStatus(); paintNotes(d); drawChart(d); syncGlobe();
   document.querySelectorAll('.grp button[data-k]').forEach(function(b){ b.setAttribute('aria-pressed', String(String(state[b.dataset.k]) === b.dataset.v)); });
 }
 var anim = 0;
@@ -916,7 +854,7 @@ function paintPanel(list){
   var has = function(c){ return !!nearCity(c); };
   if (!state.live) {
     snapCities.filter(function(c){ return !has(c); }).forEach(function(c){ res.append(optButton(c)); });
-    msg.textContent = state.checked ? 'Searching for other cities needs live weather data, which is blocked where you are viewing this. On an ordinary web host this page can add any city.' : 'Checking for live data…';
+    msg.textContent = state.checked ? 'City search isn\u2019t reachable right now.' : '';
     return;
   }
   (list || PRESETS.concat(snapCities).filter(function(c){ return !has(c); })).forEach(function(c){ res.append(optButton(c)); });
