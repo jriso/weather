@@ -274,7 +274,9 @@ function loadLive(list, days){
       if (j.length !== list.length) throw new Error('weather shape');
       j.forEach(function(o, i){
         if (!o.hourly || !Array.isArray(o.hourly.time) || !Array.isArray(o.hourly.temperature_2m)) throw new Error('weather shape');
-        series.set(list[i].id, {t0:o.hourly.time[0] * 1000, temps:o.hourly.temperature_2m.map(function(v){ return typeof v === 'number' ? v : null; }), live:true});
+        var t0 = o.hourly.time[0] * 1000, temps = o.hourly.temperature_2m.map(function(v){ return typeof v === 'number' ? v : null; }), old = series.get(list[i].id);
+        if (old && old.live && old.t0 < t0) { var k = Math.round((t0 - old.t0) / H); if (k <= old.temps.length) { temps = old.temps.slice(0, k).concat(temps); t0 = old.t0; } }   // a short reload never throws away longer history
+        series.set(list[i].id, {t0:t0, temps:temps, live:true});
       });
     }).finally(function(){ clearTimeout(timer); });
 }
@@ -435,11 +437,11 @@ function pickSurprise(){
     return {c:c, cur:cur, swing:hi - lo};
   }).filter(function(x){ return x.cur != null && isFinite(x.swing); });
   if (!cand.length) { say('Every surprise city is already on your chart.'); return; }
-  var kind = ['coldest','hottest','swing','steady'][angle++ % 4], n = POOL.length, pick, line;
-  if (kind === 'coldest') { pick = cand.sort(function(a,b){ return a.cur - b.cur; })[0]; line = ' is the coldest of ' + n + ' notable places right now, at ' + deg(pick.cur) + '. '; }
-  else if (kind === 'hottest') { pick = cand.sort(function(a,b){ return b.cur - a.cur; })[0]; line = ' is the hottest of ' + n + ' notable places right now, at ' + deg(pick.cur) + '. '; }
-  else if (kind === 'swing') { pick = cand.sort(function(a,b){ return b.swing - a.swing; })[0]; line = ' has swung ' + span(pick.swing) + ' in three days, the widest of ' + n + ' notable places. '; }
-  else { pick = cand.sort(function(a,b){ return a.swing - b.swing; })[0]; line = ' has moved only ' + span(pick.swing) + ' in three days, the steadiest of ' + n + ' notable places. '; }
+  var kind = ['coldest','hottest','swing','steady'][angle++ % 4], n = cand.length + ' notable places not on your chart', pick, line;
+  if (kind === 'coldest') { pick = cand.sort(function(a,b){ return a.cur - b.cur; })[0]; line = ' is the coldest of ' + n + ' right now, at ' + deg(pick.cur) + '. '; }
+  else if (kind === 'hottest') { pick = cand.sort(function(a,b){ return b.cur - a.cur; })[0]; line = ' is the hottest of ' + n + ' right now, at ' + deg(pick.cur) + '. '; }
+  else if (kind === 'swing') { pick = cand.sort(function(a,b){ return b.swing - a.swing; })[0]; line = ' has swung ' + span(pick.swing) + ' in three days, the widest of ' + n + '. '; }
+  else { pick = cand.sort(function(a,b){ return a.swing - b.swing; })[0]; line = ' has moved only ' + span(pick.swing) + ' in three days, the steadiest of ' + n + '. '; }
   if (state.cities.length >= MAXC) {
     var old = state.cities.filter(function(o){ return o.s; })[0];
     if (!old) { say('Six cities is the limit. Remove one, then try again.'); angle--; return; }
