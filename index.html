@@ -155,6 +155,7 @@ h1{margin:0;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.01em
 .gbar button{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;cursor:pointer}
 .gbar input{flex:1;min-width:0;max-width:420px;accent-color:var(--sun);height:28px;margin:0} .gbar output{flex:none;min-width:6.6em;font-weight:700;font-stretch:84%;font-size:14px;font-variant-numeric:tabular-nums}
 .gstage :focus-visible{outline-color:var(--sun)}
+.waiting #chips .cell,.waiting #svg,.waiting #estBar{visibility:hidden}
 #ink{transition:opacity .22s} .noink #ink{opacity:0}
 footer{font-size:13px;color:var(--mute)} footer a{color:inherit}
 </style>
@@ -273,7 +274,7 @@ function load(){
   if (saved && Array.isArray(saved.cities)) {
     state.noLoc = !!saved.noLoc;
     state.cities = saved.cities.filter(function(c){ return c && typeof c.name === 'string' && isFinite(c.lat) && isFinite(c.lon); })
-      .slice(0, MAXC).map(function(c){ return {name:c.name, region:c.region || '', lat:+c.lat, lon:+c.lon, tz:c.tz || '', slot:c.slot|0, id:cid(c), off:!!c.off, s:!!c.s, h:!!c.h}; });
+      .slice(0, MAXC).map(function(c){ return {name:c.name, region:c.region || '', lat:+c.lat, lon:+c.lon, tz:c.tz || '', slot:c.slot|0, id:cid(c), off:!!c.off, s:!!c.s, h:!!c.h, g:!!c.g}; });
     state.cities.forEach(function(c){ if (!c.h) return; var mm = /^Current Location \((.*)\)$/.exec(c.name); c.name = mm ? mm[1] : (c.name === 'Here' || c.name === 'Current Location' ? '' : c.name); });
     state.cities = state.cities.filter(function(c){ return c.h || c.name; });
     if (saved.unit === 'C') state.unit = 'C';
@@ -287,6 +288,7 @@ function load(){
     invited = true; guest = !fresh; fresh = false;
     Object.assign(state, link, {noLoc:true});
   }
+  newcomer = fresh && !link;
   if (saved || link) syncLink();
   $('sharedMsg').hidden = !invited; $('mineLink').hidden = !guest;
   state.shiftT = state.mode === 'clock' ? 1 : 0;
@@ -295,10 +297,10 @@ function useDefaults(){ state.cities = snapCities.map(function(c,i){ var o = Obj
 function save(){
   syncLink();
   if (guest) return;
-  try { localStorage.setItem(KEY, JSON.stringify({cities:state.cities.map(function(c){ return {name:c.name, region:c.region, lat:c.lat, lon:c.lon, tz:c.tz, slot:c.slot, off:!!c.off, s:!!c.s, h:!!c.h}; }), noLoc:state.noLoc, unit:state.unit, mode:state.mode, range:state.range, view:state.view})); } catch(e){}
+  try { localStorage.setItem(KEY, JSON.stringify({cities:state.cities.map(function(c){ return {name:c.name, region:c.region, lat:c.lat, lon:c.lon, tz:c.tz, slot:c.slot, off:!!c.off, s:!!c.s, h:!!c.h, g:!!c.g}; }), noLoc:state.noLoc, unit:state.unit, mode:state.mode, range:state.range, view:state.view})); } catch(e){}
 }
 /* ---------- the view in the address bar: ?city=Name,lat,lon,timezone[,off]&city=...&mode=clock&days=30&unit=C&view=globe ---------- */
-var shown = 'chart', invited = false, guest = false;   // true while showing a shared view to someone who has their own saved cities
+var shown = 'chart', newcomer = false, invited = false, guest = false;   // true while showing a shared view to someone who has their own saved cities
 function linkFor(v){
   if (!v.cities.length) return '';
   var q = v.cities.map(function(c){
@@ -435,8 +437,8 @@ function paintChips(d, force){
   $('adder').hidden = full; $('adder').classList.toggle('beside', state.cities.length < 4); $('adder').style.setProperty('--span', 6 - state.cities.length);
   $('locBtn').hidden = here || !state.live || !navigator.geolocation;
   $('inviteBtn').hidden = full || $('locBtn').hidden;
-  $('sharedMsg').hidden = !invited || (here && !guest);   // answered: the prompt has done its job
-  $('sharedText').textContent = here ? 'A shared view' : 'How does yours compare?';
+  $('sharedMsg').hidden = !(invited || newcomer) || (here && !guest) || (newcomer && $('inviteBtn').hidden);   // answered: the prompt has done its job
+  $('sharedText').textContent = here ? 'A shared view' : newcomer ? 'What\u2019s it like where you are?' : 'How does yours compare?';
   $('limitMsg').hidden = !full; if (full) $('panel').hidden = true;
 }
 
@@ -513,13 +515,12 @@ function placeName(lat, lon){
 }
 function useLocation(auto){
   if (locating) return; locating = true;
-  var first = auto && fresh; fresh = false;
   if (!auto) { state.noLoc = false; say('Finding you…'); }
   navigator.geolocation.getCurrentPosition(function(pos){
     var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){}
     var here = {name:'', region:'', lat:Math.round(pos.coords.latitude * 100) / 100, lon:Math.round(pos.coords.longitude * 100) / 100, tz:tz};
     here.id = cid(here);
-    placeName(here.lat, here.lon).then(function(place){ here.name = place; return first ? startFrom(here) : setHere(here, auto); })
+    placeName(here.lat, here.lon).then(function(place){ here.name = place; return setHere(here, auto); })
       .catch(function(){ if (!auto) say('Could not load weather for your location. Check your connection and try again.'); })
       .then(function(){ locating = false; });
   }, function(err){
@@ -531,11 +532,11 @@ function useLocation(auto){
 function setHere(here, auto){
   var near = nearCity(here);
   if (near && near.h) { if (!auto) say('Your current location is already on the chart.'); return Promise.resolve(); }
-  var keep = state.cities.filter(function(o){ return !o.h || o.name; });
+  var keep = state.cities.filter(function(o){ return (!o.h || o.name) && (!o.g || o === near); });   // the time-zone guess gives way to the real place
   if (!near && keep.length >= MAXC) return Promise.resolve();   // full: nothing is ever replaced to make room
   return (near ? Promise.resolve() : loadLive([here])).then(function(){
     keep.forEach(function(o){ o.h = false; });
-    var c = near || here; c.h = true;
+    var c = near || here; c.h = true; c.g = false;
     state.cities = keep.filter(function(o){ return o !== c; });
     if (!near) c.slot = freeSlot();
     state.cities.unshift(c);
@@ -543,23 +544,29 @@ function setHere(here, auto){
     if (!auto) { say(versus(c) || 'Added your location.'); }
   });
 }
-// First visit: start from where you are, plus the biggest temperature gap right now and the far side of the clock.
-function startFrom(here){
-  var seen = {}, cands = POOL.concat(PRESETS, snapCities).filter(function(c){ if (!c.id) c.id = cid(c); if (seen[c.id] || km(c, here) < 300) return false; seen[c.id] = 1; return true; });
-  return loadLive([here].concat(cands), 5).then(function(){
-    var now = Date.now(), t0 = tempAt(here, now), offH = cityOff(here, now);
-    var list = cands.map(function(c){ var t = tempAt(c, now); return {c:c, t:t, gap:Math.abs(t - t0), dh:(((cityOff(c, now) - offH) / H) % 24 + 24) % 24}; }).filter(function(x){ return x.t != null && t0 != null; });
-    if (list.length < 2) return setHere(here, true);
-    var a = list.slice().sort(function(x, y){ return y.gap - x.gap; })[0];
-    var b = list.filter(function(x){ return x !== a; }).sort(function(x, y){ return Math.abs(x.dh - 12) - Math.abs(y.dh - 12) || y.gap - x.gap; })[0];
-    var mk = function(x, slot){ var c = x.c; return {name:c.name, region:c.region, lat:c.lat, lon:c.lon, tz:c.tz, id:c.id, slot:slot, s:true}; };
-    here.h = true; here.slot = 0;
-    state.cities = [here, mk(a, 1), mk(b, 2)];
-    save(); paint(); paintPanel();
-    var u = state.unit, hrs = Math.round((b.dh <= 12 ? b.dh : 24 - b.dh) * 2) / 2;
-    say(a.c.name + ' is ' + Math.round(u === 'C' ? a.gap / 1.8 : a.gap) + '° ' + (a.t < t0 ? 'colder' : 'warmer') + ' than you. ' + b.c.name + ' is ' + hrs + ' hours ' + (b.dh <= 12 ? 'ahead' : 'behind') + '.');
-    return loadLive(state.cities).then(paint, function(){});
-  });
+// First visit: the main city of the reader's time zone (known without asking), plus the coldest and the warmest place
+// near enough to share one view of the globe. Nothing is saved until they change something.
+var ZONES = 'America/New_York|New York|New York|40.71|-74.01;America/Detroit|Detroit|Michigan|42.33|-83.05;America/Indiana/Indianapolis|Indianapolis|Indiana|39.77|-86.16;America/Kentucky/Louisville|Louisville|Kentucky|38.25|-85.76;America/Chicago|Chicago|Illinois|41.88|-87.63;America/Denver|Denver|Colorado|39.74|-104.99;America/Boise|Boise|Idaho|43.62|-116.2;America/Phoenix|Phoenix|Arizona|33.45|-112.07;America/Los_Angeles|Los Angeles|California|34.05|-118.24;America/Anchorage|Anchorage|Alaska|61.22|-149.9;Pacific/Honolulu|Honolulu|Hawaii|21.31|-157.86;America/Puerto_Rico|San Juan|Puerto Rico|18.47|-66.11;America/Toronto|Toronto|Canada|43.65|-79.38;America/Winnipeg|Winnipeg|Canada|49.9|-97.14;America/Edmonton|Edmonton|Canada|53.55|-113.49;America/Vancouver|Vancouver|Canada|49.28|-123.12;America/Halifax|Halifax|Canada|44.65|-63.57;America/Mexico_City|Mexico City|Mexico|19.43|-99.13;America/Bogota|Bogotá|Colombia|4.71|-74.07;America/Lima|Lima|Peru|-12.05|-77.04;America/Caracas|Caracas|Venezuela|10.48|-66.9;America/Santiago|Santiago|Chile|-33.45|-70.67;America/Argentina/Buenos_Aires|Buenos Aires|Argentina|-34.6|-58.38;America/Sao_Paulo|São Paulo|Brazil|-23.55|-46.63;Europe/London|London|United Kingdom|51.51|-0.13;Europe/Dublin|Dublin|Ireland|53.35|-6.26;Europe/Lisbon|Lisbon|Portugal|38.72|-9.14;Europe/Madrid|Madrid|Spain|40.42|-3.7;Europe/Paris|Paris|France|48.86|2.35;Europe/Brussels|Brussels|Belgium|50.85|4.35;Europe/Amsterdam|Amsterdam|Netherlands|52.37|4.9;Europe/Zurich|Zurich|Switzerland|47.38|8.54;Europe/Berlin|Berlin|Germany|52.52|13.41;Europe/Copenhagen|Copenhagen|Denmark|55.68|12.57;Europe/Oslo|Oslo|Norway|59.91|10.75;Europe/Stockholm|Stockholm|Sweden|59.33|18.07;Europe/Helsinki|Helsinki|Finland|60.17|24.94;Europe/Rome|Rome|Italy|41.9|12.5;Europe/Vienna|Vienna|Austria|48.21|16.37;Europe/Prague|Prague|Czechia|50.08|14.44;Europe/Warsaw|Warsaw|Poland|52.23|21.01;Europe/Budapest|Budapest|Hungary|47.5|19.04;Europe/Athens|Athens|Greece|37.98|23.73;Europe/Bucharest|Bucharest|Romania|44.43|26.1;Europe/Kyiv|Kyiv|Ukraine|50.45|30.52;Europe/Istanbul|Istanbul|Türkiye|41.01|28.98;Europe/Moscow|Moscow|Russia|55.76|37.62;Africa/Cairo|Cairo|Egypt|30.04|31.24;Africa/Lagos|Lagos|Nigeria|6.52|3.38;Africa/Nairobi|Nairobi|Kenya|-1.29|36.82;Africa/Johannesburg|Johannesburg|South Africa|-26.2|28.05;Asia/Jerusalem|Jerusalem||31.77|35.21;Asia/Dubai|Dubai|UAE|25.2|55.27;Asia/Riyadh|Riyadh|Saudi Arabia|24.71|46.68;Asia/Karachi|Karachi|Pakistan|24.86|67.01;Asia/Kolkata|Mumbai|India|19.08|72.88;Asia/Dhaka|Dhaka|Bangladesh|23.81|90.41;Asia/Bangkok|Bangkok|Thailand|13.76|100.5;Asia/Ho_Chi_Minh|Ho Chi Minh City|Vietnam|10.82|106.63;Asia/Jakarta|Jakarta|Indonesia|-6.21|106.85;Asia/Singapore|Singapore|Singapore|1.35|103.82;Asia/Kuala_Lumpur|Kuala Lumpur|Malaysia|3.14|101.69;Asia/Manila|Manila|Philippines|14.6|120.98;Asia/Hong_Kong|Hong Kong||22.32|114.17;Asia/Shanghai|Shanghai|China|31.23|121.47;Asia/Taipei|Taipei|Taiwan|25.03|121.57;Asia/Seoul|Seoul|South Korea|37.57|126.98;Asia/Tokyo|Tokyo|Japan|35.68|139.65;Australia/Perth|Perth|Australia|-31.95|115.86;Australia/Adelaide|Adelaide|Australia|-34.93|138.6;Australia/Brisbane|Brisbane|Australia|-27.47|153.03;Australia/Melbourne|Melbourne|Australia|-37.81|144.96;Australia/Sydney|Sydney|Australia|-33.87|151.21;Pacific/Auckland|Auckland|New Zealand|-36.85|174.76'.split(';').map(function(z){ var p = z.split('|'); return {tz:p[0], name:p[1], region:p[2], lat:+p[3], lon:+p[4]}; });
+var ALIAS = {'Asia/Calcutta':'Asia/Kolkata', 'Asia/Saigon':'Asia/Ho_Chi_Minh', 'Europe/Kiev':'Europe/Kyiv', 'America/Buenos_Aires':'America/Argentina/Buenos_Aires', 'America/Indianapolis':'America/Indiana/Indianapolis', 'America/Louisville':'America/Kentucky/Louisville', 'Asia/Katmandu':'Asia/Kolkata', 'Asia/Colombo':'Asia/Kolkata', 'America/Montreal':'America/Toronto'};
+function homeGuess(){
+  var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){}
+  tz = ALIAS[tz] || tz; return ZONES.filter(function(z){ return z.tz === tz; })[0] || ZONES[0];
+}
+function greet(){
+  var home = homeGuess(), seen = {};
+  var all = POOL.concat(PRESETS, snapCities, ZONES).filter(function(c){ var id = cid(c); if (seen[id] || km(c, home) < 900) return false; seen[id] = 1; return true; });
+  var arc = function(c){ var R = Math.PI / 180; return Math.acos(clamp(Math.sin(c.lat * R) * Math.sin(home.lat * R) + Math.cos(c.lat * R) * Math.cos(home.lat * R) * Math.cos((c.lon - home.lon) * R), -1, 1)) / R; };
+  var side = function(c){ return Math.abs(home.lat) < 8 || Math.abs(c.lat) < 8 || (c.lat > 0) === (home.lat > 0); };
+  var near = all.filter(function(c){ return side(c) && arc(c) < 48; }), list = near.slice(0, 24);
+  if (list.length < 2) list = all.sort(function(a, b){ return arc(a) - arc(b); }).slice(0, 8);
+  var mk = function(c, slot){ return {name:c.name, region:c.region, lat:c.lat, lon:c.lon, tz:c.tz, id:cid(c), slot:slot}; };
+  home = mk(home, 0); home.g = true; list = list.map(function(c){ return mk(c, 0); });
+  return loadLive([home].concat(list)).then(function(){
+    var now = Date.now(), t = list.filter(function(c){ return tempAt(c, now) != null; }).sort(function(a, b){ return tempAt(a, now) - tempAt(b, now); });
+    if (tempAt(home, now) == null || t.length < 2) throw new Error('no readings');
+    var cold = t[0], warm = t[t.length - 1]; cold.slot = 1; warm.slot = 2;
+    state.cities = [home, cold, warm]; state.live = true; state.updatedAt = Date.now(); state.checked = true; paint();
+  }).catch(function(){ return refresh(); });
 }
 function surprise(){
   if (!state.live) { say('Live weather isn\u2019t reachable right now.'); return; }
@@ -722,7 +729,7 @@ function globeTime(h, on){
   var t = nowT() + h * H, off = deviceOff(t); $('globeWhen').textContent = h > -.01 ? 'Now' : fmtDay(t, off) + ' ' + (state.range > 72 ? (new Date(t + off).getUTCMonth() + 1) + '/' + new Date(t + off).getUTCDate() : fmtClock(Math.round(t / 36e5) * 36e5, off).replace(':00', ''));
 }
 function syncGlobe(){
-  if (!globe || !ctx) return;
+  if (!globe || !ctx || document.body.classList.contains('waiting')) return;
   var tEnd = nowT(), n = state.live ? state.range : 72, lo = Infinity, hi = -Infinity;
   var rows = state.cities.filter(function(c){ return series.has(c.id) && !c.off; }).map(function(c){
     var s = series.get(c.id), f = function(i){ return tempAt(c, tEnd + i * H); };
@@ -768,7 +775,7 @@ function startGlobe(){
     try { globe = window.makeGlobe({canvas:$('globeCv'), labels:$('globeLabels'), stage:$('globe'), dash:DASH, color:rgbAtF, flat:flatSpot, deg:function(f){ return num(conv(f)) + '°'; }, onTime:globeTime, onGrab:function(){ if (opening) { opening = false; globe.stop(); state.view = 'globe'; save(); } }}); } catch(e){ if (window.console) console.error(e); }
     if (!globe) { fail(); return; }
     if (shown !== 'globe') { syncGlobe(); globe.morph(1, null, true); return; }
-    Promise.race([firstLoad, new Promise(function(r){ setTimeout(r, 2500); })]).then(function(){
+    Promise.race([firstLoad, new Promise(function(r){ setTimeout(r, 4000); })]).then(function(){
       syncGlobe(); if (shown !== 'globe') return;
       if (calm) return;
       globe.play(function(){ if (opening) setTimeout(function(){ if (opening) showChart(); }, 1100); }, 3.2);
@@ -887,10 +894,10 @@ $('cityq').addEventListener('input', function(){
 });
 
 /* ---------- go ---------- */
-load(); paint();
+load(); document.body.classList.toggle('waiting', newcomer); paint();   // a newcomer's cities are being chosen: show nothing rather than the wrong ones
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if (ctx) drawChart(compute()); });
-var firstLoad = refresh(); startGlobe();
-firstLoad.then(function(){ paintPanel(); if (state.live && navigator.geolocation && !state.noLoc) useLocation(true); });
+var firstLoad = (newcomer ? greet() : refresh()).then(function(){ document.body.classList.remove('waiting'); syncGlobe(); }); startGlobe();
+firstLoad.then(function(){ paintPanel(); if (state.live && navigator.geolocation && !state.noLoc && state.cities.some(function(c){ return c.h; })) useLocation(true); });   // only follows people who already added their location
 if (window.ResizeObserver) { var lastW = 0; new ResizeObserver(function(){ var w = $('chart').clientWidth; if (w !== lastW) { lastW = w; if (ctx) drawChart(compute()); } }).observe($('chart')); }
 setInterval(function(){ if (!document.hidden) paint(); }, 60000);
 setInterval(function(){ if (!document.hidden && state.live) refresh(); }, 15 * 60000);
