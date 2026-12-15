@@ -32,7 +32,7 @@ button,input{font:inherit;color:inherit}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .top button,.invite button{flex:none;border:0;border-radius:99px;background:var(--ink);color:var(--paper);font-weight:700;font-size:14px;padding:7px 16px;cursor:pointer}
 .top button:hover,.invite button:hover{background:#333}
-.invite{margin:0;background:var(--sun);padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-weight:600}
+.invite{margin:0;background:var(--sun);padding:6px 8px 6px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-weight:700;font-size:15px;font-stretch:90%} .invite span{flex:1}
 .invite[hidden],.invite button[hidden],.invite a[hidden]{display:none} .invite a{color:inherit;font-size:14px}
 h1{margin:0;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.01em}
 @media (min-width:720px){h1{font-size:30px}}
@@ -42,7 +42,7 @@ h1{margin:0;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.01em
 <body>
 <div class="wrap">
 <header class="top"><h1>Compare Your Weather</h1><button type="button" id="shareBtn">Share</button></header>
-<p class="invite" id="sharedMsg" hidden><span id="sharedText">This is a shared view. How does your weather compare?</span> <button type="button" id="inviteBtn">Add where I am</button> <a id="mineLink" href="./">Go to my cities</a></p>
+<p class="invite" id="sharedMsg" hidden><span id="sharedText">How does yours compare?</span> <button type="button" id="inviteBtn">Add my city</button> <a id="mineLink" href="./">My cities</a></p>
 
 <style>
 </style>
@@ -138,25 +138,26 @@ h1{margin:0;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.01em
 .note{margin:0;max-width:64ch}
 .note.est{background:#fff3a8;padding:12px 14px}
 .note.est[hidden]{display:none}
-.globe{margin:14px -16px 0;background:#000;color:#fff} .globe[hidden]{display:none}
-@media (min-width:720px){.globe{margin:6px 0 0}}
-.globe h2{margin:0;padding:18px 16px 0;font-weight:800;font-size:20px;line-height:1.15} .globe > p{margin:6px 0 0;padding:0 16px;max-width:60ch;font-size:15px}
-@media (min-width:720px){.globe h2{padding:26px 28px 0;font-size:26px} .globe > p{padding:0 28px}}
-.gstage{position:relative;overflow:hidden;height:clamp(340px,92vw,680px)}
+.figure{position:relative}
+.seg{display:flex;width:max-content;background:#f2f2f2;border-radius:99px;padding:3px}
+.seg[hidden]{display:none}
+.seg button{display:flex;align-items:center;gap:7px;border:0;border-radius:99px;background:none;padding:7px 16px;font-size:15px;font-weight:700;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+/* the globe lies over the chart; --globe runs from 1 (on the Earth) to 0 (unrolled into the chart) */
+.gstage{--globe:1;position:absolute;inset:0;overflow:hidden;background:rgb(0 0 0 / var(--globe));transition:opacity .22s;z-index:1}
+.gstage[hidden]{display:none} .gstage.done{opacity:0;pointer-events:none}
 .gstage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab} .gstage canvas:active{cursor:grabbing}
 .glabels{position:absolute;inset:0;pointer-events:none}
-.gtag{z-index:1} .glabels > *{position:absolute;left:0;top:0;will-change:transform} .glabels [hidden]{display:none}
-.gtag{pointer-events:auto;border:1.5px solid #fff;border-radius:4px;background:#000;color:#fff;font-weight:700;font-stretch:78%;font-size:14px;line-height:1;padding:4px 7px;white-space:nowrap;cursor:pointer}
-.gdot{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#fff;border:3px solid #000;box-shadow:0 0 0 1.5px #fff}
-@media (max-width:560px){.gtag{font-size:13px;font-stretch:72%;padding:4px 6px}}
-.ghr{text-shadow:0 0 3px #000,0 0 3px #000,0 0 6px #000;font-size:12px;font-weight:600;color:#bdbdbd;white-space:nowrap;transition:opacity .2s;margin:-8px 0 0 -24px;width:48px;text-align:center}
-.ghr.sun{color:var(--sun);font-weight:800}
-.gbar{display:flex;align-items:center;gap:14px;padding:0 16px 18px}
-.gbar button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;cursor:pointer}
-.gbar input{flex:1;min-width:0;accent-color:var(--sun);height:28px;margin:0} .gbar output{flex:none;min-width:7.2em;font-weight:700;font-stretch:84%;font-size:15px;font-variant-numeric:tabular-nums}
-.globe :focus-visible{outline-color:var(--sun)}
-.globe > p.gsrc{font-size:13px;color:#bdbdbd;padding-bottom:16px;margin:-8px 0 0}
-@media (min-width:720px){.gbar,.globe > p.gsrc{padding-left:28px;padding-right:28px}}
+.glabels > *{position:absolute;left:0;top:0;will-change:transform} .glabels [hidden]{display:none}
+.gtag{z-index:1;pointer-events:auto;border:0;box-shadow:0 0 0 1.5px rgb(255 255 255 / var(--globe));border-radius:3px;background:#000;color:#fff;font-weight:700;font-stretch:80%;font-size:14px;line-height:1;padding:4px 7px;white-space:nowrap;cursor:pointer}
+@media (max-width:560px){.gtag{font-size:13px;font-stretch:72%}}
+.gtag.far{opacity:.72} .gtag.far::after{content:" \21BB"}
+.gdot{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#fff;border:2.5px solid #000;box-shadow:0 0 0 1.5px rgb(255 255 255 / var(--globe))}
+.gbar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:0 16px 12px;color:#fff;opacity:var(--globe)}
+.gbar button{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;cursor:pointer}
+.gbar input{flex:1;min-width:0;max-width:420px;accent-color:var(--sun);height:28px;margin:0} .gbar output{flex:none;min-width:6.6em;font-weight:700;font-stretch:84%;font-size:14px;font-variant-numeric:tabular-nums}
+.gstage :focus-visible{outline-color:var(--sun)}
+#ink{transition:opacity .22s} .noink #ink{opacity:0}
 summary{cursor:pointer;font-weight:700;padding:4px 0}
 .tbl{overflow-x:auto;margin-top:6px}
 table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;min-width:100%}
@@ -166,16 +167,29 @@ th{font-weight:700}
 footer{font-size:13px;color:var(--mute)} footer a{color:inherit}
 </style>
 
+<div class="seg" role="group" aria-label="View" id="viewSeg" hidden>
+  <button type="button" data-view="chart" aria-pressed="true"><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M1.5 9C4 9 4 3 6.5 3s2.5 6 5 6 2.500-6 5-6"/></svg>Chart</button>
+  <button type="button" data-view="globe" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6.900"/><ellipse cx="8" cy="8" rx="3" ry="6.900"/><path d="M1.200 8h13.600"/></svg>Globe</button>
+</div>
 <div class="figure">
 <p class="estbar" id="estBar" hidden>Estimated shape, not real readings.</p>
 <div class="chartwrap" id="chart">
   <svg id="svg" tabindex="0" role="img" aria-label="Hourly temperature for each city over coloured temperature bands. Use the left and right arrow keys to read values."></svg>
   <div class="tip" id="tip" hidden></div>
+  <div class="gstage" id="globe" hidden>
+    <canvas id="globeCv" aria-label="A globe. Each city's recent temperatures trail behind it as a coloured wall, taller when warmer. Drag to turn it."></canvas>
+    <div class="glabels" id="globeLabels"></div>
+    <div class="gbar">
+      <button type="button" id="globePlay" aria-label="Play"></button>
+      <input type="range" id="globeTime" min="-72" max="0" step="0.25" value="0" aria-label="Time on the globe">
+      <output id="globeWhen">Now</output>
+    </div>
+  </div>
 </div>
 </div>
 
 <section class="controls" aria-label="Chart settings">
-  <div class="grp" role="group" aria-label="How to line the cities up">
+  <div class="grp" role="group" aria-label="How to line the cities up" id="modeGrp">
     <button type="button" id="modeClock" data-k="mode" data-v="clock" aria-pressed="false">Fixed Time of Day</button>
     <button type="button" id="modeMoment" data-k="mode" data-v="moment" aria-pressed="true">Right Now</button>
   </div>
@@ -189,23 +203,17 @@ footer{font-size:13px;color:var(--mute)} footer a{color:inherit}
     <button type="button" id="uF" data-k="unit" data-v="F" aria-pressed="true">°F</button>
     <button type="button" id="uC" data-k="unit" data-v="C" aria-pressed="false">°C</button>
   </div>
+  <div class="grp" role="group" aria-label="Colors on the globe" id="earthGrp" hidden>
+    <span>Earth</span>
+    <button type="button" data-earth="" aria-pressed="true">Plain</button>
+    <button type="button" data-earth="1" aria-pressed="false">Live temperatures</button>
+  </div>
 </section>
 <p class="msg" id="status">Checking for live readings</p>
 
 <p class="note" id="avgNote" hidden>Bold lines are each city's 24-hour average. The faint lines behind them are the hourly readings.</p>
 <p class="note" id="explain"></p>
 <p class="note est" id="estNote" hidden></p>
-<section class="globe" id="globe" aria-label="The same lines around a globe">
-  <h2>The same lines, around the Earth</h2>
-  <p>Each city trails its recent temperatures behind it as the Earth turns from day to night. Taller is warmer.</p>
-  <div class="gstage"><canvas id="globeCv" aria-label="A globe coloured by temperature. Each city's recent temperatures trail behind it as a coloured wall, taller when warmer. Drag to turn it."></canvas><div class="glabels" id="globeLabels"></div></div>
-  <div class="gbar">
-    <button type="button" id="globePlay" aria-label="Play the last three days"></button>
-    <input type="range" id="globeTime" min="-72" max="0" step="0.25" value="0" aria-label="Time on the globe">
-    <output id="globeWhen">Now</output>
-  </div>
-  <p class="gsrc" id="globeSrc" hidden>Colors on the globe are blended from live readings in 186 places.</p>
-</section>
 <details>
   <summary>See the numbers</summary>
   <div class="tbl"><table id="table"></table></div>
@@ -271,7 +279,7 @@ function num(v){ var r = Math.round(v); return r < 0 ? '\u2212' + (-r) : String(
 /* ---------- state ---------- */
 var series = new Map();            // city id -> {t0, temps (°F, hourly), live}
 var fresh = false, locating = false;
-var state = { noLoc:false, editing:null, cities:[], unit:'F', mode:'moment', range:72, live:false, checked:false, updatedAt:0, shiftT:0, hoverI:null };
+var state = { noLoc:false, editing:null, cities:[], unit:'F', mode:'moment', range:72, view:'chart', live:false, checked:false, updatedAt:0, shiftT:0, hoverI:null };
 var snapCities = SNAP.cities.map(function(c){ return {name:c.name, region:c.region, lat:c.lat, lon:c.lon, tz:c.tz, id:cid(c)}; });
 SNAP.cities.forEach(function(c){ series.set(cid(c), {t0:SNAP.t0, temps:c.temps, live:false}); });
 
@@ -288,6 +296,7 @@ function load(){
     if (saved.unit === 'C') state.unit = 'C';
     if (saved.mode === 'clock') state.mode = 'clock';
     if ([72,720].indexOf(saved.range) >= 0) state.range = saved.range;
+    if (saved.view === 'globe') state.view = 'globe';
   }
   if (!state.cities.length) useDefaults();
   var link = readLink();
@@ -303,10 +312,10 @@ function useDefaults(){ state.cities = snapCities.map(function(c,i){ var o = Obj
 function save(){
   syncLink();
   if (guest) return;
-  try { localStorage.setItem(KEY, JSON.stringify({cities:state.cities.map(function(c){ return {name:c.name, region:c.region, lat:c.lat, lon:c.lon, tz:c.tz, slot:c.slot, off:!!c.off, s:!!c.s, h:!!c.h}; }), noLoc:state.noLoc, unit:state.unit, mode:state.mode, range:state.range})); } catch(e){}
+  try { localStorage.setItem(KEY, JSON.stringify({cities:state.cities.map(function(c){ return {name:c.name, region:c.region, lat:c.lat, lon:c.lon, tz:c.tz, slot:c.slot, off:!!c.off, s:!!c.s, h:!!c.h}; }), noLoc:state.noLoc, unit:state.unit, mode:state.mode, range:state.range, view:state.view})); } catch(e){}
 }
-/* ---------- the view in the address bar: ?city=Name,lat,lon,timezone[,off]&city=...&mode=clock&days=30&unit=C ---------- */
-var invited = false, guest = false;   // true while showing a shared view to someone who has their own saved cities
+/* ---------- the view in the address bar: ?city=Name,lat,lon,timezone[,off]&city=...&mode=clock&days=30&unit=C&view=globe ---------- */
+var shown = 'chart', invited = false, guest = false;   // true while showing a shared view to someone who has their own saved cities
 function linkFor(v){
   if (!v.cities.length) return '';
   var q = v.cities.map(function(c){
@@ -316,6 +325,7 @@ function linkFor(v){
   if (v.mode === 'clock') q.push('mode=clock');
   if (v.range === 720) q.push('days=30');
   if (v.unit === 'C') q.push('unit=C');
+  if (v.view === 'globe') q.push('view=globe');
   return '?' + q.join('&');
 }
 function readLink(){
@@ -328,7 +338,7 @@ function readLink(){
     var known = snapCities.concat(PRESETS, POOL).filter(function(k){ return cid(k) === c.id; })[0]; if (known) c.region = known.region;
     cities.push(c);
   });
-  return cities.length ? {cities:cities, mode:p.get('mode') === 'clock' ? 'clock' : 'moment', range:p.get('days') === '30' ? 720 : 72, unit:p.get('unit') === 'C' ? 'C' : 'F'} : null;
+  return cities.length ? {cities:cities, mode:p.get('mode') === 'clock' ? 'clock' : 'moment', range:p.get('days') === '30' ? 720 : 72, unit:p.get('unit') === 'C' ? 'C' : 'F', view:p.get('view') === 'globe' ? 'globe' : 'chart'} : null;
 }
 function syncLink(){
   var q = linkFor(state);
@@ -431,13 +441,13 @@ function paintChips(d, force){
   var box = $('chips'); box.textContent = '';
   var byId = {}; d.rows.forEach(function(r){ byId[r.c.id] = r; });
   state.cities.forEach(function(c){
-    var r = byId[c.id], on = !c.off, cur = r ? r.last : null;
-    if (!r && series.has(c.id)) { var v = tempAt(c, d.tEnd); cur = v == null ? null : conv(v); }
+    var onGlobe = shown === 'globe', r = byId[c.id], on = !c.off, cur = r ? r.last : null;   // the globe always shows this moment
+    if ((!r || onGlobe) && series.has(c.id)) { var v = tempAt(c, d.tEnd); cur = v == null ? null : conv(v); }
     var has = cur != null, ink = on ? '#fff' : '#595959';
     var cell = el('div', 'cell' + (on ? '' : ' off'));
     var main = el('button', 'main'); main.type = 'button'; main.setAttribute('aria-pressed', String(on));
     var nm = el('div', 'nm'); nm.append(sample(c.slot, ink, 18), el('span', '', dn(c)));
-    var meta = !on ? 'hidden' : !r ? 'no data' : (d.clock ? (r.shift ? fmtShift(r.shift) + ' ago' : 'now') : fmtClock(Date.now(), r.off));
+    var meta = !on ? 'hidden' : !r ? 'no data' : (d.clock && !onGlobe ? (r.shift ? fmtShift(r.shift) + ' ago' : 'now') : fmtClock(Date.now(), r.off));
     var row = el('div', 'row'); row.append(el('div', 't', has ? num(cur) + '°' : '–'), el('div', 'meta', meta));
     main.append(row); main.title = (on ? 'Hide ' : 'Plot ') + dn(c);
     var head;
@@ -462,7 +472,7 @@ function paintChips(d, force){
   $('locBtn').hidden = here || !state.live || !navigator.geolocation;
   $('inviteBtn').hidden = full || $('locBtn').hidden;
   $('sharedMsg').hidden = !invited || (here && !guest);   // answered: the prompt has done its job
-  $('sharedText').textContent = here ? 'This is a shared view.' : 'This is a shared view. How does your weather compare?';
+  $('sharedText').textContent = here ? 'A shared view' : 'How does yours compare?';
   $('limitMsg').hidden = !full; if (full) $('panel').hidden = true;
 }
 
@@ -620,7 +630,9 @@ function paintStatus(){
 }
 function paintNotes(d){
   var ex = $('explain');
-  if (d.clock) {
+  if (shown === 'globe') {
+    ex.textContent = 'Each city trails its last ' + (d.n > 72 ? '30' : '3') + ' days behind it. Taller is warmer.';
+  } else if (d.clock) {
     var moved = d.rows.filter(function(r){ return r.shift > 0; }).map(function(r){ return sn(r.c) + ' by ' + fmtShift(r.shift); });
     ex.textContent = moved.length
       ? 'Each line is slid back until the clocks match: ' + moved.join(', ') + '. The right edge is the latest ' + fmtClock(d.tEnd, d.minOff) + ' each city has had, so every city is at the same time of day.'
@@ -697,8 +709,8 @@ function drawChart(d){
 
   // waves: black line on a white casing, one dash pattern per city. When days are packed too tightly
   // for dashes to read (30 days on a phone), the styled line is a 24-hour average over faint hourly readings.
-  var dense = pw / (n / 24) < 14, under = S('g', {opacity:.28}, svg);
-  $('avgNote').hidden = !dense || !rows.length;
+  var dense = pw / (n / 24) < 14, ink = S('g', {id:'ink'}, svg), under = S('g', {opacity:.28}, ink);
+  $('avgNote').hidden = !dense || !rows.length || shown === 'globe';
   rows.forEach(function(r){
     var run = [], runs = [];
     r.vals.forEach(function(v, i){ if (v == null) { if (run.length) runs.push(run); run = []; } else run.push([X(i), Y(v)]); });
@@ -707,8 +719,8 @@ function drawChart(d){
       if (p.length < 2) return;
       var path = smooth(p);
       if (dense) { S('path', {d:path, fill:'none', stroke:'#000', 'stroke-width':1, 'stroke-linejoin':'round'}, under); path = smooth(dayMean(p)); }
-      S('path', {d:path, fill:'none', stroke:'#fff', 'stroke-width':7, 'stroke-linejoin':'round', 'stroke-linecap':'round', opacity:.8}, svg);
-      S('path', lineAttrs(r.c.slot, {d:path, stroke:'#000', 'stroke-width':narrow ? 2.8 : 3.2, 'stroke-linejoin':'round'}), svg);
+      S('path', {d:path, fill:'none', stroke:'#fff', 'stroke-width':7, 'stroke-linejoin':'round', 'stroke-linecap':'round', opacity:.8}, ink);
+      S('path', lineAttrs(r.c.slot, {d:path, stroke:'#000', 'stroke-width':narrow ? 2.8 : 3.2, 'stroke-linejoin':'round'}), ink);
     });
   });
 
@@ -722,13 +734,13 @@ function drawChart(d){
   }
   var maxCh = narrow ? 12 : 20, tx = xr + 15;
   ends.forEach(function(e){
-    var g = S('g', {}, svg), full = sn(e.r.c), nm = full; if (nm.length > maxCh) nm = nm.slice(0, maxCh - 1) + '…';
+    var g = S('g', {}, ink), full = sn(e.r.c), nm = full; if (nm.length > maxCh) nm = nm.slice(0, maxCh - 1) + '…';
     var t = S('text', {x:tx + 7, y:f1(e.ly + 4.5), class:'tag'}, g, num(e.r.last) + '° ' + nm);
     var w = Math.ceil(t.getComputedTextLength()) + 14;
     for (var cut = full.length - 1; tx + w > W - 2 && cut > 3; cut--) { t.textContent = num(e.r.last) + '° ' + full.slice(0, cut) + '…'; w = Math.ceil(t.getComputedTextLength()) + 14; }
     g.insertBefore(S('rect', {x:tx, y:f1(e.ly - 11), width:w, height:22, rx:3, fill:'#000'}), t);
     g.insertBefore(S('line', {x1:xr, y1:f1(e.y), x2:tx, y2:f1(e.ly), stroke:'#000', 'stroke-width':1.5}), g.firstChild);
-    S('circle', {cx:xr, cy:f1(e.y), r:5, fill:'#fff', stroke:'#000', 'stroke-width':2.5}, svg);
+    S('circle', {cx:xr, cy:f1(e.y), r:5, fill:'#fff', stroke:'#000', 'stroke-width':2.5}, ink);
   });
 
   // daylight: black is night, yellow is day
@@ -748,7 +760,7 @@ function drawChart(d){
     });
   }
   S('g', {id:'hover'}, svg);
-  ctx = {W:W, m:m, pw:pw, ph:ph, n:n, X:X, Y:Y, rows:rows, d:d, axisOff:axisOff};
+  ctx = {lo:lo, hi:hi, Ht:Ht, W:W, m:m, pw:pw, ph:ph, n:n, X:X, Y:Y, rows:rows, d:d, axisOff:axisOff};
   setHover(state.hoverI);
 }
 
@@ -775,36 +787,29 @@ function setHover(i){
 function hoverFromEvent(e){
   if (!ctx) return;
   var r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * (ctx.W / r.width);
-  handHover(Math.round((px - ctx.m.l) / ctx.pw * ctx.n));
-}
-var byHand = false;   // the reader is on the chart, as opposed to the globe moving the cursor while it plays
-function handHover(i){
-  if (i == null && !byHand) return;
-  byHand = i != null; setHover(i);
-  if (globe) globe.setTime(i == null ? 0 : clamp(i, 0, ctx.n) - ctx.n, true);
+  setHover(Math.round((px - ctx.m.l) / ctx.pw * ctx.n));
 }
 var hideTimer = 0;
-svg.addEventListener('pointermove', function(e){ if (!e.movementX && !e.movementY && globe && globe.playing) return; clearTimeout(hideTimer); hoverFromEvent(e); });
+svg.addEventListener('pointermove', function(e){ clearTimeout(hideTimer); hoverFromEvent(e); });
 svg.addEventListener('pointerdown', function(e){ clearTimeout(hideTimer); hoverFromEvent(e); });
-svg.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') handHover(null); else hideTimer = setTimeout(function(){ handHover(null); }, 2500); });
+svg.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') setHover(null); else hideTimer = setTimeout(function(){ setHover(null); }, 2500); });
 svg.addEventListener('keydown', function(e){
   if (!ctx) return;
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); handHover((state.hoverI == null ? ctx.n : state.hoverI) + (e.key === 'ArrowLeft' ? -1 : 1)); }
-  else if (e.key === 'Escape') handHover(null);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setHover((state.hoverI == null ? ctx.n : state.hoverI) + (e.key === 'ArrowLeft' ? -1 : 1)); }
+  else if (e.key === 'Escape') setHover(null);
 });
-svg.addEventListener('blur', function(){ handHover(null); });
+svg.addEventListener('blur', function(){ setHover(null); });
 
-/* ---------- the globe: globe.js, fetched only when the reader gets near it ---------- */
-var globe = null, ICON = {play:'<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M2 0l14 9L2 18z"/></svg>', pause:'<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M0 0h5v16H0zM9 0h5v16H9z"/></svg>'};
+/* ---------- the globe: the same lines standing on the Earth, over the chart in the same frame ---------- */
+var globe = null, opening = false, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, ICON = {play:'<svg width="15" height="17" viewBox="0 0 16 18" aria-hidden="true"><path d="M2 0l14 9L2 18z"/></svg>', pause:'<svg width="13" height="15" viewBox="0 0 14 16" aria-hidden="true"><path d="M0 0h5v16H0zM9 0h5v16H9z"/></svg>'};
 function globeTime(h, on){
   var b = $('globePlay'), k = on ? 'pause' : 'play';
-  if (b.dataset.k !== k) { b.dataset.k = k; b.innerHTML = ICON[k]; b.setAttribute('aria-label', on ? 'Pause' : 'Play the last three days'); }
+  if (b.dataset.k !== k) { b.dataset.k = k; b.innerHTML = ICON[k]; b.setAttribute('aria-label', on ? 'Pause' : 'Play'); }
   $('globeTime').value = h;
-  var t = nowT() + h * H, off = deviceOff(t); $('globeWhen').textContent = h > -.01 ? 'Now' : fmtDay(t, off) + ' ' + fmtClock(h % 1 || on ? Math.round(t / 9e5) * 9e5 : t, off);
-  if (ctx && !byHand) setHover(h > -.01 ? null : Math.round(ctx.n + h));
+  var t = nowT() + h * H, off = deviceOff(t); $('globeWhen').textContent = h > -.01 ? 'Now' : fmtDay(t, off) + ' ' + (state.range > 72 ? (new Date(t + off).getUTCMonth() + 1) + '/' + new Date(t + off).getUTCDate() : fmtClock(Math.round(t / 36e5) * 36e5, off).replace(':00', ''));
 }
 function syncGlobe(){
-  if (!globe) return;
+  if (!globe || !ctx) return;
   var tEnd = nowT(), n = state.live ? state.range : 72, lo = Infinity, hi = -Infinity;
   var rows = state.cities.filter(function(c){ return series.has(c.id) && !c.off; }).map(function(c){
     var s = series.get(c.id), f = function(i){ return tempAt(c, tEnd + i * H); };
@@ -813,21 +818,62 @@ function syncGlobe(){
   });
   if (!isFinite(lo)) { lo = 30; hi = 90; }
   lo = Math.floor((lo - 2) / 10) * 10; hi = Math.max(lo + 30, Math.ceil((hi + 2) / 10) * 10);
+  $('globeTime').min = -n;
   globe.update({rows:rows, tEnd:tEnd, n:n, lo:lo, hi:hi, unit:state.unit});
 }
+function flatSpot(){   // where the flat chart draws things, so the lines can land exactly on it
+  if (!ctx) return null;
+  var sh = {}; ctx.rows.forEach(function(r){ sh[r.c.id] = r.sh / H; });
+  return {W:ctx.W, H:ctx.Ht, l:ctx.m.l, pw:ctx.pw, ph:ctx.ph, lo:toF(ctx.lo), hi:toF(ctx.hi), shift:function(id){ return sh[id] || 0; }};
+}
+function markView(v){
+  shown = v;
+  document.querySelectorAll('[data-view]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.view === v)); });
+  $('modeGrp').hidden = v === 'globe'; $('earthGrp').hidden = v !== 'globe';
+}
+function showGlobe(now){
+  opening = false; setHover(null); var st = $('globe'); st.hidden = false; st.classList.remove('done'); svg.classList.add('noink'); markView('globe'); paint();
+  if (globe) { globe.resize(); globe.morph(0, null, now || calm); }
+}
+function showChart(now){
+  now = now || calm; opening = false; markView('chart'); paint();
+  var end = function(){ svg.classList.remove('noink'); $('globe').classList.add('done'); setTimeout(function(){ if (shown === 'chart') $('globe').hidden = true; }, now ? 0 : 260); };
+  if (globe && !now) globe.morph(1, end); else { if (globe) globe.morph(1, null, true); end(); }
+}
+// Opening: the last days stream out of each city, then the lines peel off the Earth and unroll into the chart.
+// Touching the globe on the way, or having chosen it before, means staying on it.
 function startGlobe(){
-  var s = document.createElement('script'); s.src = 'globe.js?v=1';
+  var stay = state.view === 'globe', fail = function(){ globe = null; $('viewSeg').hidden = true; state.view = 'chart'; showChart(true); };
+  if (!window.WebGL2RenderingContext || !window.ResizeObserver || !window.IntersectionObserver) return;
+  $('viewSeg').hidden = false;
+  if (stay || !calm) { showGlobe(true); opening = !stay; }
+  var s = document.createElement('script'); s.src = 'globe.js?v=2';
+  var bail = setTimeout(function(){ if (!globe) { s.onload = null; fail(); } }, 7000);
+  s.onerror = function(){ clearTimeout(bail); fail(); };
   s.onload = function(){
-    try { globe = window.makeGlobe({canvas:$('globeCv'), labels:$('globeLabels'), dash:DASH, color:rgbAtF, deg:function(f){ return num(conv(f)) + '°'; }, onTime:globeTime, onWorld:function(ok){ $('globeSrc').hidden = !ok; }}); } catch(e){ globe = null; if (window.console) console.error(e); }
-    if (!globe) { $('globe').hidden = true; return; }
-    syncGlobe();
+    clearTimeout(bail);
+    try { globe = window.makeGlobe({canvas:$('globeCv'), labels:$('globeLabels'), stage:$('globe'), dash:DASH, color:rgbAtF, flat:flatSpot, deg:function(f){ return num(conv(f)) + '°'; }, onTime:globeTime, onGrab:function(){ if (opening) { opening = false; globe.stop(); state.view = 'globe'; save(); } }}); } catch(e){ if (window.console) console.error(e); }
+    if (!globe) { fail(); return; }
+    if (shown !== 'globe') { syncGlobe(); globe.morph(1, null, true); return; }
+    Promise.race([firstLoad, new Promise(function(r){ setTimeout(r, 2500); })]).then(function(){
+      syncGlobe(); if (shown !== 'globe') return;
+      if (calm) return;
+      globe.play(function(){ if (opening) setTimeout(function(){ if (opening) showChart(); }, 1100); }, 3.2);
+    });
   };
-  s.onerror = function(){ $('globe').hidden = true; };
   document.head.append(s);
 }
 globeTime(0, false);
-$('globePlay').addEventListener('click', function(){ if (globe) globe.toggle(); });
-$('globeTime').addEventListener('input', function(){ if (globe) globe.setTime(+this.value); });
+$('globePlay').addEventListener('click', function(){ if (opening) { opening = false; state.view = 'globe'; save(); } if (globe) globe.toggle(); });
+$('globeTime').addEventListener('input', function(){ if (opening) { opening = false; state.view = 'globe'; save(); } if (globe) globe.setTime(+this.value); });
+document.querySelectorAll('[data-view]').forEach(function(b){ b.addEventListener('click', function(){
+  var v = b.dataset.view, was = shown; opening = false; state.view = v; save(); if (globe) globe.stop(); if (v === was) return;
+  if (v === 'globe') showGlobe(); else showChart();
+}); });
+document.querySelectorAll('[data-earth]').forEach(function(b){ b.addEventListener('click', function(){
+  if (!globe) return; var mark = function(x){ document.querySelectorAll('[data-earth]').forEach(function(o){ o.setAttribute('aria-pressed', String(o === x)); }); }; mark(b);
+  globe.setWorld(!!b.dataset.earth).catch(function(){ globe.setWorld(false); mark(document.querySelector('[data-earth=""]')); $('status').textContent = 'World temperatures are not reachable right now.'; });
+}); });
 
 /* ---------- sharing ---------- */
 function ranked(){ var t = nowT(); return state.cities.filter(function(c){ return !c.off; }).map(function(c){ var f = tempAt(c, t); return {c:c, f:f, v:f == null ? null : Math.round(conv(f))}; }).filter(function(x){ return x.f != null; }).sort(function(a, b){ return b.f - a.f; }); }
@@ -850,7 +896,7 @@ $('shareBtn').addEventListener('click', function(){
 function paint(){
   var d = compute();
   paintChips(d); paintStatus(); paintNotes(d); paintTable(d); drawChart(d); syncGlobe();
-  document.querySelectorAll('.grp button').forEach(function(b){ b.setAttribute('aria-pressed', String(String(state[b.dataset.k]) === b.dataset.v)); });
+  document.querySelectorAll('.grp button[data-k]').forEach(function(b){ b.setAttribute('aria-pressed', String(String(state[b.dataset.k]) === b.dataset.v)); });
 }
 var anim = 0;
 function slideTo(target){
@@ -863,7 +909,7 @@ function slideTo(target){
     if (p < 1) anim = requestAnimationFrame(frame);
   })(t0);
 }
-document.querySelectorAll('.grp button').forEach(function(b){
+document.querySelectorAll('.grp button[data-k]').forEach(function(b){
   b.addEventListener('click', function(){
     var k = b.dataset.k, v = k === 'range' ? +b.dataset.v : b.dataset.v;
     if (state[k] === v) return;
@@ -930,9 +976,8 @@ $('cityq').addEventListener('input', function(){
 /* ---------- go ---------- */
 load(); paint();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if (ctx) drawChart(compute()); });
-refresh().then(function(){ paintPanel(); if (state.live && navigator.geolocation && !state.noLoc) useLocation(true); });
-if (window.IntersectionObserver && window.WebGL2RenderingContext && window.ResizeObserver) { var near = new IntersectionObserver(function(es){ if (es.some(function(e){ return e.isIntersecting; })) { near.disconnect(); startGlobe(); } }, {rootMargin:'500px'}); near.observe($('globe')); }
-else $('globe').hidden = true;
+var firstLoad = refresh(); startGlobe();
+firstLoad.then(function(){ paintPanel(); if (state.live && navigator.geolocation && !state.noLoc) useLocation(true); });
 if (window.ResizeObserver) { var lastW = 0; new ResizeObserver(function(){ var w = $('chart').clientWidth; if (w !== lastW) { lastW = w; if (ctx) drawChart(compute()); } }).observe($('chart')); }
 setInterval(function(){ if (!document.hidden) paint(); }, 60000);
 setInterval(function(){ if (!document.hidden && state.live) refresh(); }, 15 * 60000);
